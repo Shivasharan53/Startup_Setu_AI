@@ -807,3 +807,5 @@ a:focus-visible {
 .account-status-inactive{background:#fff0ed;color:#c45c4c}
 .account-loading{padding:28px;color:#8994a5;font-size:13px}
 @media(max-width:760px){.account-settings-grid{grid-template-columns:1fr}.account-status-card{grid-column:auto}.account-form-actions{align-items:flex-start;flex-direction:column}.account-form-actions .btn{width:100%}}
+
+.password-policy{display:block;margin-top:7px;color:#778398;font-size:10px;line-height:1.5}.auth-form .password-policy{font-size:10px}
