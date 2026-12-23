@@ -822,14 +822,12 @@ a:focus-visible {
 .brand-logo-image{display:block;object-fit:contain;object-position:left center}.public-logo-image{width:170px;height:52px}.footer-logo-image{width:145px;height:44px}.auth-logo-image{width:170px;height:52px}.auth-mobile-logo-image{width:160px;height:49px}
 
 
-/* Centered PRAGYAN AI intro overlay, with the existing page visible behind it */
-.intro-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:rgba(10,20,38,.16);backdrop-filter:blur(2px);pointer-events:none;animation:introOverlayIn .22s ease both}
-.intro-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 26px;background:#fff;border:1px solid #e8edf5;border-radius:16px;box-shadow:0 14px 44px rgba(15,31,58,.16);animation:introLogoReveal .65s cubic-bezier(.2,.75,.25,1) both}
-.intro-content img{display:block;width:min(42vw,220px);height:auto;max-height:76px;object-fit:contain;filter:none}
-.intro-content p{margin:0;color:#53627a;font-size:9px;font-weight:700;letter-spacing:3px}
-.intro-line{width:0;height:2px;border-radius:4px;background:linear-gradient(90deg,#f39a32,#174b91);animation:introLineGrow .55s .25s ease forwards}
-.intro-orbit,.intro-loading{display:none}
+/* PRAGYAN AI logo reveal: no white card, logo wipes in from left */
+.intro-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:rgba(8,18,36,.10);backdrop-filter:blur(1px);pointer-events:none;animation:introOverlayIn .18s ease both}
+.intro-content{position:relative;z-index:2;display:block;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;animation:introLogoSettle 1.15s cubic-bezier(.2,.7,.2,1) both}
+.intro-content img{display:block;width:min(72vw,390px);height:auto;max-height:132px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(12,24,48,.14));transform-origin:left center;animation:pragyanLeftReveal 1.15s cubic-bezier(.2,.7,.2,1) both}
+.intro-content p,.intro-line,.intro-orbit,.intro-loading{display:none}
 @keyframes introOverlayIn{from{opacity:0}to{opacity:1}}
-@keyframes introLogoReveal{from{opacity:0;transform:translateY(12px) scale(.88);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@keyframes introLineGrow{to{width:116px}}
-@media(prefers-reduced-motion:reduce){.intro-splash,.intro-content,.intro-line{animation:none}.intro-line{width:116px}}
+@keyframes introLogoSettle{0%{opacity:0}18%{opacity:1}100%{opacity:1}}
+@keyframes pragyanLeftReveal{0%{clip-path:inset(0 100% 0 0);transform:translateX(-24px) scale(.96);opacity:.4}65%{clip-path:inset(0 0 0 0);transform:translateX(0) scale(1);opacity:1}100%{clip-path:inset(0 0 0 0);transform:translateX(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.intro-splash,.intro-content,.intro-content img{animation:none}.intro-content img{clip-path:none;opacity:1}}
