@@ -1153,8 +1153,8 @@ a:focus-visible {
 }
 
 
-/* Single-copy homepage headline: glide left to right, then repeat */
-.public-home .public-hero-headline{
+/* Explicit continuous homepage headline motion */
+.public-home .public-hero-copy h1.public-hero-headline{
  display:block;
  width:100%;
  max-width:100%;
@@ -1164,19 +1164,20 @@ a:focus-visible {
  -webkit-text-fill-color:initial;
  color:#3159c9;
 }
-.public-home .headline-marquee{
+.public-home .public-hero-copy h1 .headline-marquee{
  display:block;
  width:100%;
  overflow:hidden;
  white-space:nowrap;
 }
-.public-home .headline-marquee-track{
+.public-home .public-hero-copy h1 .headline-marquee-track{
  display:inline-flex;
  width:max-content;
+ max-width:none;
  will-change:transform;
- animation:headlineGlideRight 10s linear infinite;
+ animation:headlineGlideRight 8s linear infinite !important;
 }
-.public-home .headline-marquee-track>span{
+.public-home .public-hero-copy h1 .headline-marquee-track>span{
  display:block;
  flex:0 0 auto;
  padding-right:2rem;
@@ -1187,12 +1188,9 @@ a:focus-visible {
  -webkit-text-fill-color:transparent;
 }
 @keyframes headlineGlideRight{
- from{transform:translateX(-100%)}
- to{transform:translateX(100%)}
+ 0%{transform:translate3d(-105%,0,0)}
+ 100%{transform:translate3d(105%,0,0)}
 }
 @media(max-width:650px){
- .public-home .public-hero-headline{font-size:clamp(25px,6vw,37px)}
-}
-@media(prefers-reduced-motion:reduce){
- .public-home .headline-marquee-track{animation:none;transform:none}
+ .public-home .public-hero-copy h1.public-hero-headline{font-size:clamp(25px,6vw,37px)}
 }
