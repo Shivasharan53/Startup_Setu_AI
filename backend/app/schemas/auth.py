@@ -14,6 +14,7 @@ def validate_password_strength(value: str) -> str:
 class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=150)
     email: EmailStr
+    phone: str = Field(min_length=8, max_length=18)
     password: str = Field(min_length=8)
     role: str = "incubator"
 
@@ -24,7 +25,7 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    identifier: str = Field(min_length=3, max_length=255)
     password: str
 
 
