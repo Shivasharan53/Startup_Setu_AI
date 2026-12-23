@@ -817,3 +817,6 @@ a:focus-visible {
 .global-search-results button small{font-size:9px;color:#9aa3b2}
 .global-search-results p{margin:8px;padding:7px;color:#8994a5;font-size:11px}
 @media(max-width:650px){.global-search-wrap{position:relative}.global-search-results{right:0;left:auto;min-width:220px}.topbar-actions>.global-search-wrap .search-box{width:40px;padding:0 10px}.topbar-actions>.global-search-wrap .search-box input,.topbar-actions>.global-search-wrap .search-box kbd{display:none}}
+
+/* PRAGYAN AI branding across public and authentication screens */
+.brand-logo-image{display:block;object-fit:contain;object-position:left center}.public-logo-image{width:170px;height:52px}.footer-logo-image{width:145px;height:44px}.auth-logo-image{width:170px;height:52px}.auth-mobile-logo-image{width:160px;height:49px}
