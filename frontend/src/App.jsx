@@ -1,62 +1,464 @@
-import { useEffect, useState } from 'react'
-import { LayoutDashboard, Building2, BriefcaseBusiness, Users, Handshake, GraduationCap, FileText, LogOut, Upload, Save, RefreshCw, Menu, X } from 'lucide-react'
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  LayoutDashboard, Building2, Rocket, ClipboardList, Users, FolderKanban,
+  Handshake, CalendarDays, Wallet, ChartNoAxesCombined, Settings, Bell,
+  Search, ChevronDown, ChevronRight, ChevronLeft, Plus, ArrowUpRight,
+  MoreHorizontal, Clock3, CheckCircle2, CircleAlert, FileText, Menu, X,
+  SlidersHorizontal, Eye, Pencil, BriefcaseBusiness, GraduationCap,
+  UserRoundCheck, TrendingUp, Target, Sparkles, IdCard, Layers, MessageSquareQuote
+} from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
-const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
-const empty = { incubator_name:'', organization_name:'', association:'', incubator_type:'', website:'', address:'', mission:'', vision:'', domains:'', linkedin_url:'' }
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
-export default function App() {
-  const [token,setToken] = useState(localStorage.getItem('setu_token') || '')
-  const [email,setEmail] = useState('')
-  const [password,setPassword] = useState('')
-  const [profile,setProfile] = useState(empty)
-  const [hasProfile,setHasProfile] = useState(false)
-  const [imageUrl,setImageUrl] = useState('')
-  const [page,setPage] = useState('Dashboard')
-  const [busy,setBusy] = useState(false)
-  const [notice,setNotice] = useState('')
-  const [mobile,setMobile] = useState(false)
+const navGroups = [
+ { label:'INCUBATOR', items:[
+  {id:'overview',label:'Dashboard',icon:LayoutDashboard},
+  {id:'profile',label:'Incubator Profile',icon:Building2},
+  {id:'startups',label:'Portfolio',icon:BriefcaseBusiness},
+  {id:'programs',label:'Programs',icon:Rocket,},
+  {id:'applications',label:'Cohort Application',icon:ClipboardList,},
+  {id:'schemes',label:'Scheme',icon:Wallet},
+  {id:'partners',label:'Partners',icon:Handshake},
+  {id:'mentors',label:'Mentor',icon:GraduationCap},
+  {id:'pitch',label:'Pitch to Us',icon:ArrowUpRight}
+ ]}
+];
+const chartData = [
+ {month:'Jul',applications:18,startups:5},{month:'Aug',applications:25,startups:8},
+ {month:'Sep',applications:21,startups:7},{month:'Oct',applications:34,startups:11},
+ {month:'Nov',applications:29,startups:9},{month:'Dec',applications:42,startups:14}
+];
+const initialApplications = [
+ {name:'Aarohan Mobility',category:'Clean Mobility',date:'Today, 10:42 AM',program:'Startup Launchpad 2026',status:'New',initials:'AM',color:'peach'},
+ {name:'NammaHarvest',category:'AgriTech',date:'Today, 09:18 AM',program:'Rural Innovation Cohort',status:'In review',initials:'NH',color:'green'},
+ {name:'MedOrbit AI',category:'HealthTech',date:'Yesterday',program:'Startup Launchpad 2026',status:'Shortlisted',initials:'MO',color:'purple'},
+ {name:'GridNest Energy',category:'ClimateTech',date:'Dec 20, 2026',program:'DeepTech Catalyst',status:'In review',initials:'GE',color:'blue'}
+];
+const slug = value => value.toLowerCase().replaceAll(' ','-');
 
-  const request = async (path, options={}) => {
-    const headers = { ...(options.headers || {}) }
-    if (token) headers.Authorization = `Bearer ${token}`
-    const res = await fetch(API + path, {...options, headers})
-    const data = await res.json().catch(()=>({}))
-    if (!res.ok) throw new Error(data.detail || 'Request failed')
-    return data
-  }
-  const loadProfile = async () => {
-    try {
-      const data = await request('/incubator/profile')
-      setProfile({...empty,...data}); setHasProfile(true); setImageUrl(data.image_url || '')
-    } catch (e) {
-      if (e.message.toLowerCase().includes('not found')) { setHasProfile(false); return }
-      if (e.message.includes('404')) { setHasProfile(false); return }
-      setNotice(e.message)
-    }
-  }
-  useEffect(()=>{ if(token) loadProfile() },[token])
-  const login = async (e) => {
-    e.preventDefault(); setBusy(true); setNotice('')
-    try {
-      const data = await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.detail||'Login failed');return j})
-      localStorage.setItem('setu_token',data.access_token); setToken(data.access_token); setNotice('Welcome back!')
-    } catch(err){setNotice(err.message)} finally{setBusy(false)}
-  }
-  const save = async (e) => {
-    e.preventDefault(); setBusy(true); setNotice('')
-    try {
-      const data = await request('/incubator/profile',{method:hasProfile?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(profile)})
-      setProfile({...empty,...data});setHasProfile(true);setNotice('Incubator profile saved successfully.')
-    } catch(err){setNotice(err.message)} finally{setBusy(false)}
-  }
-  const upload = async (e) => {
-    const file=e.target.files?.[0]; if(!file)return
-    const body=new FormData();body.append('image',file);setBusy(true);setNotice('')
-    try { const data=await request('/incubator/profile/image',{method:'POST',body});setImageUrl(data.image_url || '');setNotice('Company image uploaded successfully.') }
-    catch(err){setNotice(err.message)} finally{setBusy(false);e.target.value=''}
-  }
-  const logout=()=>{localStorage.removeItem('setu_token');setToken('');setProfile(empty);setHasProfile(false);setImageUrl('')}
-  const nav=[['Dashboard',LayoutDashboard],['Incubator Profile',Building2],['Portfolio',BriefcaseBusiness],['Programs',FileText],['Cohort Application',Users],['Scheme',FileText],['Partners',Handshake],['Mentors',GraduationCap]]
-  if(!token) return <main className="login-shell"><section className="login-card"><div className="brand-mark">S</div><p className="eyebrow">STARTUP SETUAI</p><h1>Welcome to your incubator portal</h1><p className="muted">Sign in to manage your incubator profile and programs.</p><form onSubmit={login} className="login-form"><label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="you@organization.com"/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required placeholder="Enter your password"/></label><button className="primary full" disabled={busy}>{busy?'Signing in…':'Sign in'}</button></form>{notice&&<p className="notice">{notice}</p>}<small>Secure incubator workspace</small></section></main>
-  return <div className="app-shell"><header className="topbar"><div className="brand"><div className="brand-mark small">S</div><div><b>Startup SetuAI</b><span>INCUBATOR PORTAL</span></div></div><button className="mobile-toggle" onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button><nav className={mobile?'nav open':'nav'}>{nav.map(([name,Icon])=><button key={name} className={page===name?'nav-link active':'nav-link'} onClick={()=>{setPage(name);setMobile(false)}}><Icon size={16}/>{name}</button>)}</nav><button className="logout" onClick={logout}><LogOut size={16}/> Logout</button></header><main className="content"><div className="welcome-row"><div><p className="eyebrow">INCUBATOR WORKSPACE</p><h1>{page==='Dashboard'?'Good to see you again':page}</h1><p className="muted">Manage your organization, programs and startup ecosystem.</p></div><span className="status"><i/> Account active</span></div>{page==='Dashboard'?<><section className="hero"><div><span className="hero-tag">YOUR INNOVATION JOURNEY</span><h2>Build. Support. Scale.</h2><p>Keep your incubator information up to date and help founders move forward.</p><button className="light-button" onClick={()=>setPage('Incubator Profile')}>Manage incubator profile</button></div><div className="hero-art"><Building2 size={100}/></div></section><div className="stats"><article><span>Profile status</span><b>{hasProfile?'Created':'Not created'}</b><small>{hasProfile?'Your profile is saved':'Complete your profile to get started'}</small></article><article><span>Programs</span><b>0</b><small>Programs will appear here</small></article><article><span>Applications</span><b>0</b><small>New applications will appear here</small></article><article><span>Mentors</span><b>0</b><small>Mentors linked to your incubator</small></article></div><section className="panel"><div><h3>Complete your incubator profile</h3><p className="muted">Add your organization details and company logo.</p></div><button className="primary" onClick={()=>setPage('Incubator Profile')}>Open profile</button></section></>:page==='Incubator Profile'?<section className="panel profile-panel"><div className="section-head"><div><h3>Incubator profile</h3><p className="muted">Your organization's public identity and focus areas.</p></div><button className="outline" onClick={loadProfile}><RefreshCw size={15}/> Refresh</button></div><div className="image-row"><div className="avatar">{imageUrl?<img src={API+imageUrl} alt="Incubator logo"/>:<Building2 size={34}/>}</div><div><b>Company logo</b><p className="muted">PNG, JPG or WebP. Maximum 5 MB.</p><label className="upload-button"><Upload size={15}/> Upload image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload}/></label></div></div><form className="profile-form" onSubmit={save}><label>Incubator name *<input required value={profile.incubator_name||''} onChange={e=>setProfile({...profile,incubator_name:e.target.value})}/></label><label>Organization name *<input required value={profile.organization_name||''} onChange={e=>setProfile({...profile,organization_name:e.target.value})}/></label><label>Association / Accreditation<input value={profile.association||''} onChange={e=>setProfile({...profile,association:e.target.value})}/></label><label>Incubator type<select value={profile.incubator_type||''} onChange={e=>setProfile({...profile,incubator_type:e.target.value})}><option value="">Select type</option><option>Physical</option><option>Virtual</option><option>Office</option></select></label><label>Website<input type="url" value={profile.website||''} onChange={e=>setProfile({...profile,website:e.target.value})} placeholder="https://"/></label><label>LinkedIn URL<input type="url" value={profile.linkedin_url||''} onChange={e=>setProfile({...profile,linkedin_url:e.target.value})} placeholder="https://linkedin.com/company/"/></label><label className="wide">Address<textarea rows="2" value={profile.address||''} onChange={e=>setProfile({...profile,address:e.target.value})}/></label><label className="wide">Mission<textarea rows="3" value={profile.mission||''} onChange={e=>setProfile({...profile,mission:e.target.value})}/></label><label className="wide">Vision<textarea rows="3" value={profile.vision||''} onChange={e=>setProfile({...profile,vision:e.target.value})}/></label><label className="wide">Focus domains<input value={profile.domains||''} onChange={e=>setProfile({...profile,domains:e.target.value})} placeholder="AI, Healthcare, Agriculture…"/></label><div className="wide form-actions"><button className="primary" disabled={busy}><Save size={16}/>{busy?'Saving…':'Save company profile'}</button></div></form></section>:<section className="panel empty-panel"><div className="empty-icon"><FileText/></div><h3>{page} workspace</h3><p className="muted">This section is ready for the next development phase. No sample records are displayed.</p></section>}{notice&&<div className="toast">{notice}</div>}<footer>© 2026 Startup SetuAI · Incubator Management Platform</footer></main></div>
+export default function App(){
+ const [active,setActive]=useState('overview');
+ const [authMode,setAuthMode]=useState('login');
+ const [authenticated,setAuthenticated]=useState(Boolean(localStorage.getItem('access_token')));
+ const [view,setView]=useState('public');
+ const [query,setQuery]=useState('');
+ const [apps,setApps]=useState(initialApplications);
+ const [toast,setToast]=useState('');
+ const [modal,setModal]=useState(false);
+ const [notifications,setNotifications]=useState(false);
+ const [profileMenu,setProfileMenu]=useState(false);
+ const current=navGroups.flatMap(g=>g.items).find(i=>i.id===active);
+ useEffect(()=>{const token=localStorage.getItem('access_token');if(!token){setAuthenticated(false);return;}fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${token}`}}).then(r=>{if(!r.ok)throw Error('Session expired');return r.json();}).then(()=>setAuthenticated(true)).catch(()=>{localStorage.removeItem('access_token');setAuthenticated(false);});},[]);
+ const filtered=useMemo(()=>apps.filter(a=>`${a.name} ${a.category} ${a.program}`.toLowerCase().includes(query.toLowerCase())),[apps,query]);
+ const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600)};
+ const setStatus=(name,status)=>{setApps(old=>old.map(a=>a.name===name?{...a,status}:a));notify(`${name} moved to ${status}`)};
+ if (authenticated) return <div className="app-shell">
+  <main className="main-area">
+   <header className="topbar"><div className="topbar-left"><div className="top-brand"><div className="brand-mark"><Building2 size={18}/></div><strong>Startup <span>SetuAI</span></strong></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Settings'}</strong></div></div><div className="topbar-actions"><label className="search-box"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search applications..."/><kbd>⌘ K</kbd></label><div className="popover-wrap"><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap"><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>notify('Account settings coming soon.')}>Account settings</button><button onClick={()=>{setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
+   <nav className="top-navigation" aria-label="Incubator navigation">{navGroups.map(group=><div className="top-nav-group" key={group.label}><span className="top-nav-label">{group.label}</span><div className="top-nav-items">{group.items.map(item=>{const Icon=item.icon;return <button key={item.id} className={`top-nav-item ${active===item.id?'active':''}`} onClick={()=>setActive(item.id)}><Icon size={15}/><span>{item.label}</span>{item.count&&<small>{item.count}</small>}</button>})}</div></div>)}<button className={`top-nav-item settings-nav ${active==='settings'?'active':''}`} onClick={()=>setActive('settings')}><Settings size={15}/><span>Settings</span></button></nav>
+   {active==='overview'?<Dashboard filtered={filtered} apps={apps} setStatus={setStatus} setActive={setActive} notify={notify} openModal={()=>setModal(true)}/>:<ModulePage active={active} title={current?.label||'Settings'} onNotify={notify} onCreate={()=>setModal(true)}/>}
+  </main>
+  {modal&&<ProgramModal onClose={()=>setModal(false)} onCreate={()=>{setModal(false);notify('Program draft created in this preview.')}}/>}
+  {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
+ </div>;
+ if (view==='auth') return <AuthPage mode={authMode} setMode={setAuthMode} onBack={()=>setView('public')} onSuccess={()=>setAuthenticated(true)}/>;
+ return <PublicHome onLogin={()=>{setAuthMode('login');setView('auth')}} onRegister={()=>{setAuthMode('register');setView('auth')}}/>;
+}
+
+
+function PublicHome({onLogin,onRegister}){
+ return <div className="public-home">
+  <header className="public-nav"><a className="public-brand" href="#home"><span className="brand-mark"><Building2 size={19}/></span><strong>Startup <em>SetuAI</em></strong></a><nav><a href="#platform">Platform</a><a href="#ecosystem">Ecosystem</a><a href="#impact">Impact</a></nav><div className="public-nav-actions"><button className="public-login" onClick={onLogin}>Log in</button><button className="btn primary" onClick={onRegister}>Register incubator <ArrowUpRight size={15}/></button></div></header>
+  <main id="home">
+   <section className="public-hero"><div className="public-hero-copy"><span className="public-eyebrow"><i/> THE INCUBATOR MANAGEMENT PLATFORM</span><h1>Turn startup potential into <span>real-world impact.</span></h1><p>One connected workspace to manage incubation programs, discover promising founders, support startups and grow your innovation ecosystem.</p><div className="public-hero-actions"><button className="btn primary" onClick={onRegister}>Get started <ArrowUpRight size={16}/></button><button className="btn secondary" onClick={onLogin}>Incubator login</button></div><div className="public-trust"><span><CheckCircle2 size={15}/> Programs & cohorts</span><span><CheckCircle2 size={15}/> Startup portfolio</span><span><CheckCircle2 size={15}/> Mentor network</span></div></div><div className="public-preview"><div className="preview-top"><div><span className="preview-dot"/> INCUBATOR OVERVIEW</div><span className="preview-period">This year⌄</span></div><div className="preview-title">Your ecosystem at a glance</div><div className="preview-stats"><div><small>Active programs</small><strong>04</strong><span>Across key domains</span></div><div><small>Startup applications</small><strong>128</strong><span>From emerging founders</span></div><div><small>Portfolio startups</small><strong>32</strong><span>Selected for support</span></div></div><div className="preview-chart"><div className="preview-chart-head"><strong>Application activity</strong><small>Last 6 months</small></div><div className="preview-bars"><i style={{height:'38%'}}/><i style={{height:'52%'}}/><i style={{height:'44%'}}/><i style={{height:'70%'}}/><i style={{height:'61%'}}/><i style={{height:'90%'}}/><i style={{height:'76%'}}/></div><div className="preview-months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span></div></div><div className="preview-bottom"><span><b/> Programs moving forward</span><span>Live workspace preview</span></div></div><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/></section>
+   <section className="public-metrics" id="impact"><div><strong>One workspace</strong><span>For the complete incubation journey</span></div><div><strong>Connected ecosystem</strong><span>Founders, mentors and investors</span></div><div><strong>Clear progress</strong><span>Track outcomes and startup growth</span></div></section>
+   <section className="public-features" id="platform"><div className="public-section-heading"><span className="public-eyebrow">BUILT FOR INCUBATORS</span><h2>Everything your incubator needs, in one place.</h2><p>Manage daily operations and support startups through every stage.</p></div><div className="public-feature-grid"><article><span className="feature-icon violet"><Rocket size={21}/></span><h3>Programs & cohorts</h3><p>Create programs, publish opportunities and manage each cohort from one workspace.</p></article><article><span className="feature-icon blue"><ClipboardList size={21}/></span><h3>Application management</h3><p>Review applications, evaluate founders and manage startup selection.</p></article><article><span className="feature-icon green"><Users size={21}/></span><h3>Startup support</h3><p>Organise onboarding, mentor connections, sessions and startup progress.</p></article><article><span className="feature-icon orange"><ChartNoAxesCombined size={21}/></span><h3>Insights & outcomes</h3><p>Track funding, traction, program performance and portfolio outcomes.</p></article></div></section>
+   <section className="public-ecosystem" id="ecosystem"><div><span className="public-eyebrow">GROW TOGETHER</span><h2>Bring your startup ecosystem together.</h2><p>Build stronger connections between founders, mentors, investors and ecosystem partners with a shared incubator workspace.</p><button className="btn primary" onClick={onRegister}>Register your incubator <ArrowUpRight size={15}/></button></div><div className="ecosystem-pills"><span><Rocket/> Startups</span><span><GraduationCap/> Mentors</span><span><Wallet/> Investors</span><span><Handshake/> Partners</span><span><CalendarDays/> Sessions</span></div></section>
+  </main><footer className="public-footer"><span className="public-brand"><span className="brand-mark"><Building2 size={17}/></span><strong>Startup <em>SetuAI</em></strong></span><span>Incubator management, connected.</span><button onClick={onLogin}>Incubator login <ArrowUpRight size={13}/></button></footer>
+ </div>
+}
+
+function AuthPage({mode,setMode,onSuccess,onBack}){
+ const [showPassword,setShowPassword]=useState(false);
+ const [error,setError]=useState('');
+ const [loading,setLoading]=useState(false);
+ const register=mode==='register';
+ const submit=async e=>{
+  e.preventDefault();
+  setError('');
+  setLoading(true);
+  const form=new FormData(e.currentTarget);
+  const payload={email:form.get('email'),password:form.get('password'),...(register?{full_name:form.get('full_name')}: {})};
+  try{
+   const response=await fetch(`${API_BASE_URL}${register?'/auth/register':'/auth/login'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const data=await response.json();
+   if(!response.ok) throw new Error(data.detail||'Authentication failed.');
+   let tokenData=data;
+   if(register){
+    const loginResponse=await fetch(`${API_BASE_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:payload.email,password:payload.password})});
+    tokenData=await loginResponse.json();
+    if(!loginResponse.ok) throw new Error(tokenData.detail||'Registration succeeded. Please log in.');
+   }
+   localStorage.setItem('access_token',tokenData.access_token);
+   const me=await fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${tokenData.access_token}`}});
+   onSuccess(me.ok?await me.json():null);
+  }catch(err){setError(err.message||'Unable to connect to the server.');}
+  finally{setLoading(false);}
+ };
+ return <div className="auth-shell"><div className="auth-left"><div className="auth-brand"><div className="brand-mark"><Building2 size={20}/></div><strong>Startup <span>SetuAI</span></strong></div><div className="auth-story"><span className="auth-kicker">THE INCUBATOR WORKSPACE</span><h1>Build the next generation of <em>startups.</em></h1><p>One workspace to run your programs, support founders, connect mentors and track startup growth.</p><div className="auth-feature-list"><div><CheckCircle2 size={17}/> Manage incubation programs and cohorts</div><div><CheckCircle2 size={17}/> Review applications and select startups</div><div><CheckCircle2 size={17}/> Connect mentors, investors and partners</div></div></div><div className="auth-left-foot">A connected ecosystem for ambitious founders.</div></div><div className="auth-right"><div className="auth-card"><button className="auth-back" onClick={onBack}><ChevronLeft size={14}/> Back to overview</button><div className="auth-mobile-brand"><div className="brand-mark"><Building2 size={18}/></div><strong>Startup <span>SetuAI</span></strong></div><div className="auth-heading"><span className="eyebrow"><i/> INCUBATOR PORTAL</span><h2>{register?'Register your incubator':'Welcome back'}</h2><p>{register?'Create an account to set up your incubator workspace.':'Sign in to continue to your incubator workspace.'}</p></div><div className="auth-tabs"><button className={!register?'active':''} onClick={()=>setMode('login')}>Log in</button><button className={register?'active':''} onClick={()=>setMode('register')}>Register</button></div><form onSubmit={submit} className="auth-form">{register&&<><div className="field"><label>Incubator name *</label><input name="incubator_name" required placeholder="Enter registered incubator name"/></div><div className="field"><label>Contact person *</label><input name="full_name" required placeholder="Full name"/></div></>}<div className="field"><label>Official email address *</label><input name="email" required type="email" placeholder="name@incubator.org"/></div>{register&&<div className="field"><label>Phone number *</label><input name="phone" required type="tel" pattern="[0-9+() -]{8,18}" placeholder="Enter contact number"/></div>}<div className="field"><label>Password *</label><div className="password-field"><input name="password" required minLength="8" type={showPassword?'text':'password'} placeholder="At least 8 characters"/><button type="button" onClick={()=>setShowPassword(!showPassword)}>{showPassword?'Hide':'Show'}</button></div></div>{register&&<label className="auth-terms"><input type="checkbox" required/> <span>I agree to the terms of use and privacy policy.</span></label>}{error&&<p className="auth-error">{error}</p>}<button className="btn primary auth-submit" type="submit" disabled={loading}>{loading?'Please wait...':register?'Create incubator account':'Log in to workspace'} <ArrowUpRight size={16}/></button></form><div className="auth-switch">{register?'Already have an account?':'New to Startup SetuAI?'} <button onClick={()=>setMode(register?'login':'register')}>{register?'Log in':'Register your incubator'}</button></div><p className="auth-note">Secure access for incubator administrators</p></div></div></div>
+}
+
+function Dashboard({filtered,apps,setStatus,setActive,notify,openModal}){
+ return <div className="page-content">
+  <section className="welcome-row"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Welcome to your incubator <span>✦</span></h1><p>Here’s what’s happening across your incubator today.</p></div><div className="welcome-actions"><button className="btn secondary" onClick={()=>notify('Report export will be available soon.')}><FileText size={16}/> Export report</button><button className="btn primary" onClick={openModal}><Plus size={17}/> Create program</button></div></section>
+  <section className="stats-grid"><Stat title="Active programs" value="0" note="No records yet" icon={Rocket} tone="violet"/><Stat title="Applications received" value="0" note="No records yet" icon={ClipboardList} tone="blue"/><Stat title="Selected startups" value="0" note="No records yet" icon={BriefcaseBusiness} tone="green"/><Stat title="Mentors onboarded" value="0" note="No records yet" icon={Users} tone="orange"/></section>
+  <section className="content-grid"><div className="panel"><div className="panel-heading"><div><h2>Program performance</h2><p>Application activity across your programs</p></div></div><div className="empty-dashboard-state">No performance data available yet.</div></div>
+   <div className="panel"><div className="panel-heading"><div><h2>Active programs</h2><p>Your running cohorts will appear here</p></div><button className="text-link" onClick={()=>setActive('programs')}>View all <ArrowUpRight size={14}/></button></div><div className="empty-dashboard-state">No programs added yet.</div><button className="add-row" onClick={openModal}><Plus size={16}/> Create a program</button></div>
+  </section>
+  <section className="bottom-grid"><div className="panel"><div className="panel-heading"><div><h2>Things to take care of</h2><p>A few items need your attention</p></div></div><div className="empty-dashboard-state">No pending tasks yet.</div></div><div className="panel"><div className="panel-heading"><div><h2>Quick actions</h2><p>Shortcuts to common tasks</p></div></div><div className="quick-grid"><Quick icon={Rocket} title="New program" onClick={openModal}/><Quick icon={UserRoundCheck} title="Add mentor" onClick={()=>setActive('mentors')}/><Quick icon={CalendarDays} title="Schedule session" onClick={()=>setActive('sessions')}/><Quick icon={Target} title="Track funding" onClick={()=>setActive('funding')}/></div></div></section>
+  <footer className="footer"><span>© 2026 Startup SetuAI</span><span>Incubator management workspace</span></footer>
+ </div>
+}
+function Stat({title,value,note,icon:Icon,tone}){return <div className="stat-card"><div className="stat-top"><span>{title}</span><i className={tone}><Icon size={18}/></i></div><strong>{value}</strong><small>{note}</small></div>}
+function Program({name,cohort,progress,color,end}){return <div className="program-row"><div className="program-top"><div><strong>{name}</strong><small>{cohort}</small></div><MoreHorizontal size={17}/></div><div className="progress"><i className={color} style={{width:progress+'%'}}/></div><div className="progress-meta"><span>{progress}% completed</span><span>Ends {end}</span></div></div>}
+function Task({title,detail,action,onClick,tone}){return <div className="task-row"><i className={tone}><CircleAlert size={16}/></i><div><strong>{title}</strong><small>{detail}</small></div><button onClick={onClick}>{action} <ArrowUpRight size={13}/></button></div>}
+function Quick({icon:Icon,title,onClick}){return <button className="quick-action" onClick={onClick}><Icon size={19}/><strong>{title}</strong><ArrowUpRight size={14}/></button>}
+
+function ModulePage({active,title,onNotify,onCreate}){
+ const [tab,setTab]=useState('All');const [search,setSearch]=useState('');
+ const descriptions={
+ pitch:'Share your startup idea and submit a pitch for incubation support.',
+ schemes:'Explore funding schemes and connect eligible startups with the right support.',
+ profile:'Manage the incubator identity, history, focus domains and key people.',
+ programs:'Create incubation programs, configure application forms and manage cohorts.',
+ applications:'Review startup applications, evaluate candidates and update selection status.',
+ startups:'Manage selected startups, cohorts and portfolio information.',
+ onboarding:'Track onboarding guidelines, templates, signed files and pending documents.',
+ mentors:'Build your mentor network and allocate experts to startups.',
+ investors:'Maintain investor relationships, meetings and follow-ups.',
+ partners:'Manage ecosystem partners, institutions and collaborators.',
+ sessions:'Plan mentor sessions, investor connects and pitch events.',
+ funding:'Record funding rounds, grants, revenue and startup traction.',
+ reports:'Review program performance, startup progress and portfolio outcomes.',
+ settings:'Manage incubator workspace preferences.'
+ };
+ const datasets={
+ schemes:[
+  {name:'NIDHI PRAYAS',category:'Prototype and proof of concept',detail:'Early-stage innovation support',date:'Scheme information',status:'Available',initials:'NP',color:'blue'},
+  {name:'NIDHI EIR',category:'Entrepreneur in Residence',detail:'Founder and idea development support',date:'Scheme information',status:'Available',initials:'NE',color:'green'},
+  {name:'MeitY TIDE 2.0',category:'Technology startup support',detail:'Digital technology innovation',date:'Scheme information',status:'Available',initials:'MT',color:'purple'},
+  {name:'Startup India Seed Fund',category:'Seed funding support',detail:'For eligible early-stage startups',date:'Scheme information',status:'Available',initials:'SI',color:'peach'}
+ ],
+ programs:[
+  {name:'Startup Launchpad 2026',category:'General innovation',detail:'Cohort 04 · 18 startups',date:'Applications open',status:'Published',initials:'SL',color:'blue'},
+  {name:'Rural Innovation Cohort',category:'AgriTech',detail:'Cohort 02 · 08 startups',date:'Applications open',status:'Published',initials:'RI',color:'green'},
+  {name:'DeepTech Catalyst',category:'DeepTech',detail:'Cohort 01 · 06 startups',date:'Dec 30, 2026',status:'Draft',initials:'DC',color:'purple'}
+ ],
+ applications:initialApplications.map(a=>({...a,detail:a.program})),
+ mentors:[
+  {name:'Dr. Ananya Rao',category:'Product strategy',detail:'3 startup assignments',date:'Last session: Dec 18',status:'Active',initials:'AR',color:'purple'},
+  {name:'Raghav Menon',category:'Fundraising',detail:'2 startup assignments',date:'Last session: Dec 16',status:'Active',initials:'RM',color:'blue'},
+  {name:'Meera Kulkarni',category:'Go-to-market',detail:'Not allocated',date:'Joined Dec 12',status:'Available',initials:'MK',color:'green'}
+ ]
+ };
+ if(active==='programs') return <ProgramsPage onNotify={onNotify} onCreate={onCreate}/>;
+ if(active==='applications') return <CohortApplicationPage onNotify={onNotify}/>;
+ const rows=datasets[active]||[];
+ const tabs=['All',...(active==='programs'?['Published','Draft']:active==='applications'?['New','In review','Shortlisted']:active==='mentors'?['Active','Available']:[])];
+ const visible=rows.filter(r=>`${r.name} ${r.category}`.toLowerCase().includes(search.toLowerCase())&&(tab==='All'||r.status===tab));
+ const profile=active==='profile';
+ if(active==='pitch') return <PitchToUs onNotify={onNotify}/>;
+ if(active==='startups') return <PortfolioPage/>;
+ return <div className="page-content module-page"><section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>{title}</h1><p>{descriptions[active]||descriptions.settings}</p></div>{['programs','mentors'].includes(active)&&<button className="btn primary" onClick={onCreate}><Plus size={16}/>{active==='programs'?'Create program':'Add mentor'}</button>}</section>
+ {profile?<ProfilePanel onNotify={onNotify}/>:<div className="panel module-list"><div className="module-toolbar"><div className="tabs">{tabs.map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t}</button>)}</div><label className="search-box module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={'Search '+title.toLowerCase()+'...'}/></label></div>{rows.length?<div className="table-scroll"><table><thead><tr><th>NAME</th><th>DETAILS</th><th>ACTIVITY</th><th>STATUS</th><th/></tr></thead><tbody>{visible.map(r=><tr key={r.name}><td><div className="startup-cell"><div className={'startup-logo '+r.color}>{r.initials}</div><div><strong>{r.name}</strong><small>{r.category}</small></div></div></td><td>{r.detail}</td><td>{r.date}</td><td><span className={'status '+slug(r.status)}>{r.status}</span></td><td><button className="icon-btn small" onClick={()=>onNotify('Opening '+r.name+'.')}><Eye size={16}/></button></td></tr>)}</tbody></table>{!visible.length&&<div className="empty-state">No matching records.</div>}</div>:<div className="empty-module"><div className="empty-icon"><FolderKanban size={25}/></div><h3>Your {title.toLowerCase()} will appear here</h3><p>Start adding records to manage this part of your incubator journey.</p><button className="btn primary" onClick={onCreate}><Plus size={16}/> Get started</button></div>}</div>}
+ </div>
+}
+
+
+
+function CohortApplicationPage({onNotify}){
+ const [tab,setTab]=useState('applications'),[cohorts,setCohorts]=useState([]),[cohortForm,setCohortForm]=useState({name:'',duration:'',vision:'',mission:''}),[selected,setSelected]=useState([]),[stageByName,setStageByName]=useState({}),[search,setSearch]=useState(''),[editing,setEditing]=useState(''),[profileNotes,setProfileNotes]=useState({});
+ const stages=['Documentation','MOU Signing','Setup Process','Setup Checklist','Completed'],apps=initialApplications,selectedApps=apps.filter(a=>selected.includes(a.name)),stageOf=name=>stageByName[name]??0;
+ const Empty=({title,detail})=><div className="cohort-empty"><FolderKanban size={24}/><strong>{title}</strong><p>{detail}</p></div>;
+ const createCohort=e=>{e.preventDefault();setCohorts(old=>[...old,{...cohortForm,id:'cohort-'+Date.now()}]);setCohortForm({name:'',duration:'',vision:'',mission:''});onNotify('Cohort created in this frontend session.');setTab('selected')};
+ const tabs=[['applications','Applications',ClipboardList],['create','Create Cohort',Plus],['selected','Selected Startups',Users],['onboarding','Onboarding',Layers]];
+ return <div className="page-content module-page cohort-workspace"><section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Cohort Application</h1><p>Review applications, create cohorts, select startups and track onboarding.</p></div></section>
+ <div className="cohort-tabs" role="tablist">{tabs.map(([id,label,Icon])=><button key={id} role="tab" aria-selected={tab===id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={17}/>{label}</button>)}</div>
+ {tab==='applications'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Startup Applications</h2><p>Review applications and select startups for a cohort.</p></div><span className="cohort-count">{apps.length} applications</span></div><label className="search-box cohort-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search applications..."/></label><div className="table-scroll"><table><thead><tr><th>STARTUP</th><th>PROGRAM</th><th>RECEIVED</th><th>STATUS</th><th>SELECT</th></tr></thead><tbody>{apps.filter(a=>(a.name+' '+a.program).toLowerCase().includes(search.toLowerCase())).map(a=><tr key={a.name}><td><div className="startup-cell"><div className={'startup-logo '+a.color}>{a.initials}</div><div><strong>{a.name}</strong><small>{a.category}</small></div></div></td><td>{a.program}</td><td>{a.date}</td><td><span className={'status '+slug(a.status)}>{a.status}</span></td><td><button className={'btn small '+(selected.includes(a.name)?'secondary':'primary')} onClick={()=>setSelected(old=>old.includes(a.name)?old.filter(x=>x!==a.name):[...old,a.name])}>{selected.includes(a.name)?'Selected':'Select startup'}</button></td></tr>)}</tbody></table></div></section>}
+ {tab==='create'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Create New Cohort</h2><p>Enter the cohort information before assigning selected startups.</p></div></div><form className="cohort-form" onSubmit={createCohort}><div className="field"><label>Cohort Name *</label><input required value={cohortForm.name} onChange={e=>setCohortForm({...cohortForm,name:e.target.value})} placeholder="Enter cohort name"/></div><div className="field"><label>Duration *</label><input required value={cohortForm.duration} onChange={e=>setCohortForm({...cohortForm,duration:e.target.value})} placeholder="Example: 6 months"/></div><div className="field"><label>Vision *</label><textarea required value={cohortForm.vision} onChange={e=>setCohortForm({...cohortForm,vision:e.target.value})} placeholder="Describe the cohort vision"/></div><div className="field"><label>Mission *</label><textarea required value={cohortForm.mission} onChange={e=>setCohortForm({...cohortForm,mission:e.target.value})} placeholder="Describe the cohort mission"/></div><div className="cohort-form-actions"><button type="submit" className="btn primary"><Plus size={16}/>Create Cohort</button></div></form>{cohorts.length>0&&<div className="cohort-created-list"><h3>Created Cohorts</h3>{cohorts.map(c=><div key={c.id}><strong>{c.name}</strong><span>{c.duration}</span></div>)}</div>}</section>}
+ {tab==='selected'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Selected Startups</h2><p>View selected startup profiles and update their notes.</p></div><span className="cohort-count">{selectedApps.length} selected</span></div>{selectedApps.length?<div className="selected-startup-grid">{selectedApps.map(a=><article className="selected-startup-card" key={a.name}><div className="startup-cell"><div className={'startup-logo '+a.color}>{a.initials}</div><div><strong>{a.name}</strong><small>{a.category}</small></div></div><p>Applied to: {a.program}</p>{editing===a.name?<><textarea value={profileNotes[a.name]||''} onChange={e=>setProfileNotes({...profileNotes,[a.name]:e.target.value})} placeholder="Add profile notes or update details..."/><button className="btn primary small" onClick={()=>{setEditing('');onNotify('Startup profile notes updated.')}}>Save update</button></>:<div className="selected-card-actions"><button className="btn secondary small" onClick={()=>onNotify(a.name+' profile: '+a.category+'.')}><Eye size={14}/>View</button><button className="btn secondary small" onClick={()=>setEditing(a.name)}><Pencil size={14}/>Update</button></div>}</article>)}</div>:<Empty title="No startups selected" detail="Select startups in the Applications tab to view them here."/>}</section>}
+ {tab==='onboarding'&&<div className="cohort-onboarding-layout"><section className="cohort-stat-grid">{[['Selected Startups',selectedApps.length],['Documentation',selectedApps.filter(a=>stageOf(a.name)===0).length],['MOU Pending',selectedApps.filter(a=>stageOf(a.name)===1).length],['Setup In Progress',selectedApps.filter(a=>stageOf(a.name)>=2&&stageOf(a.name)<4).length],['Completed',selectedApps.filter(a=>stageOf(a.name)===4).length]].map(([label,value])=><div className="cohort-stat" key={label}><strong>{value}</strong><span>{label}</span></div>)}</section><section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Onboarding Process</h2><p>Track the required onboarding stages.</p></div></div><div className="cohort-stage-list">{stages.map((stage,i)=><div className="cohort-stage" key={stage}><span className="cohort-stage-number">{i+1}</span><div><strong>{stage}</strong><small>{['Collect and verify required startup documents.','Complete the memorandum of understanding.','Coordinate infrastructure, tools and support.','Verify access, resources and setup tasks.','Confirm the startup is onboarded.'][i]}</small></div></div>)}</div></section><section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Startup Onboarding Tracker</h2><p>Update the current stage for each selected startup.</p></div></div>{selectedApps.length?<div className="table-scroll"><table><thead><tr><th>STARTUP</th><th>CURRENT STAGE</th><th>UPDATE STAGE</th></tr></thead><tbody>{selectedApps.map(a=><tr key={a.name}><td><strong>{a.name}</strong></td><td><span className="cohort-stage-pill">{stages[stageOf(a.name)]}</span></td><td><select value={stageOf(a.name)} onChange={e=>setStageByName(old=>({...old,[a.name]:Number(e.target.value)}))}>{stages.map((x,i)=><option key={x} value={i}>{x}</option>)}</select></td></tr>)}</tbody></table></div>:<Empty title="No startups ready for onboarding" detail="Select startups from Applications first."/>}</section></div>}
+ </div>
+}
+
+
+function ProgramsPage({onNotify,onCreate}){
+ const [section,setSection]=useState('highlights');
+ const [selectedProgram,setSelectedProgram]=useState('');
+ const [feedbackTab,setFeedbackTab]=useState('All feedback');
+ const Empty=({title,detail})=><div className="program-empty"><FolderKanban size={24}/><strong>{title}</strong><p>{detail}</p></div>;
+ return <div className="page-content module-page programs-workspace">
+  <section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Programs</h1><p>Design, launch and manage incubation and acceleration programs for startups.</p></div><button className="btn primary" onClick={onCreate}><Plus size={16}/>Create Program</button></section>
+  <div className="program-main-tabs" role="tablist" aria-label="Program sections">
+   <button role="tab" aria-selected={section==='highlights'} className={section==='highlights'?'active':''} onClick={()=>setSection('highlights')}><TrendingUp size={17}/>Program Highlights</button>
+   <button role="tab" aria-selected={section==='details'} className={section==='details'?'active':''} onClick={()=>setSection('details')}><FileText size={17}/>Program Details</button>
+  </div>
+  {section==='highlights'?<div className="program-highlights-view">
+   <section className="panel program-highlights-panel"><div className="program-panel-heading"><div><span className="program-heading-icon"><Target size={20}/></span><div><h2>Program Highlights</h2><p>Overall impact and outcomes across your incubation and acceleration programs.</p></div></div><span className="program-scope-label">All Programs</span></div>
+    <div className="program-highlight-grid">{[{label:'Startups Incubated',icon:Rocket},{label:'Total Valuation',icon:Wallet},{label:'Patents Filed',icon:FileText},{label:'Startups Mentored',icon:Users},{label:'Total Funding Raised',icon:Wallet},{label:'Companies Collaborated',icon:Handshake},{label:'Average Market Growth',icon:TrendingUp}].map((item,i)=>{const Icon=item.icon;return <div className={'program-highlight-card tone-'+i} key={item.label}><Icon size={23}/><div><strong>—</strong><span>{item.label}</span></div></div>})}</div>
+   </section>
+   <section className="panel program-impact-panel"><div className="program-panel-heading"><div><span className="program-heading-icon"><ChartNoAxesCombined size={20}/></span><div><h2>Program Impact</h2><p>Participation and cohort outcomes.</p></div></div></div><div className="program-impact-grid">{['Past Cohorts','Total Applicants','Startups Selected','Conversion Rate'].map((label,i)=><div className="program-impact-row" key={label}><span>{label}</span><strong>—</strong></div>)}</div><Empty title="Impact metrics will appear here" detail="Metrics will be calculated after program and cohort records are added."/></section>
+   <section className="panel program-cohorts-panel"><div className="program-panel-heading"><div><span className="program-heading-icon"><Users size={20}/></span><div><h2>Past Cohorts</h2><p>Review previous program batches and their outcomes.</p></div></div></div><Empty title="No past cohorts added" detail="Past cohort details and startup counts will appear here."/></section>
+   <section className="panel program-feedback-panel"><div className="program-panel-heading"><div><span className="program-heading-icon"><MessageSquareQuote size={20}/></span><div><h2>Past Startup Feedback</h2><p>Feedback and experiences shared by participating startups.</p></div></div><button className="btn secondary small" onClick={()=>onNotify('Feedback records will be available after they are added.')}>View All Feedback <ArrowUpRight size={14}/></button></div><Empty title="No startup feedback yet" detail="Verified feedback from past cohorts will be displayed here."/></section>
+  </div>:<div className="program-details-view">
+   <section className="panel program-detail-selector"><div className="program-panel-heading"><div><span className="program-heading-icon"><Layers size={20}/></span><div><h2>Program Details</h2><p>View the activities, eligibility, funding and participation requirements for a program.</p></div></div></div><label htmlFor="program-detail-select">Select Program</label><select id="program-detail-select" value={selectedProgram} onChange={e=>setSelectedProgram(e.target.value)}><option value="">Choose a program</option></select><Empty title="No program selected" detail="Create a program first. Its information will be shown in this section."/></section>
+   <div className="program-detail-grid"><section className="panel program-detail-card"><h3><Rocket size={17}/>Key Activities &amp; Deliverables</h3><Empty title="No activities added" detail="Program milestones, workshops and deliverables will appear here."/></section><section className="panel program-detail-card"><h3><CheckCircle2 size={17}/>Eligibility Criteria</h3><Empty title="No eligibility criteria added" detail="Startup stage, team and other eligibility requirements will appear here."/></section><section className="panel program-detail-card"><h3><Wallet size={17}/>Grants &amp; Funding Support</h3><Empty title="No funding details added" detail="Grant amounts and funding support information will appear here."/></section><section className="panel program-detail-card"><h3><Building2 size={17}/>Participation Mode</h3><Empty title="No participation mode selected" detail="Physical, virtual or hybrid participation details will appear here."/></section></div>
+  </div>}
+ </div>
+}
+
+
+function PortfolioPage(){
+ const [programs]=useState([]);
+ const [cohorts]=useState([]);
+ const [startups]=useState([]);
+ const [selectedProgram,setSelectedProgram]=useState('');
+ const [selectedCohort,setSelectedCohort]=useState('');
+ const [selectedStartup,setSelectedStartup]=useState('');
+ const program=programs.find(item=>item.id===selectedProgram);
+ const cohort=cohorts.find(item=>item.id===selectedCohort);
+ const startup=startups.find(item=>item.id===selectedStartup);
+ const successStartups=startups.filter(item=>item.successful);
+ const EmptyState=({icon:Icon,title,description})=><div className="portfolio-empty"><Icon size={25}/><strong>{title}</strong><p>{description}</p></div>;
+ return <div className="page-content module-page portfolio-page">
+  <section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Portfolio</h1><p>Showcase your programs, cohorts, startups, growth, industry connections and exit outcomes.</p></div></section>
+  <section className="portfolio-filters panel">
+   <div className="field"><label htmlFor="portfolio-program">Select Program <span className="required-mark">*</span></label><select id="portfolio-program" value={selectedProgram} onChange={e=>{setSelectedProgram(e.target.value);setSelectedCohort('');setSelectedStartup('')}}><option value="">Select a program</option>{programs.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+   <div className="field"><label htmlFor="portfolio-cohort">Select Cohort <span className="required-mark">*</span></label><select id="portfolio-cohort" value={selectedCohort} disabled={!selectedProgram} onChange={e=>{setSelectedCohort(e.target.value);setSelectedStartup('')}}><option value="">Select a cohort</option>{cohorts.filter(item=>item.programId===selectedProgram).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+   <div className="field"><label htmlFor="portfolio-startup">Select Startup <span className="required-mark">*</span></label><select id="portfolio-startup" value={selectedStartup} disabled={!selectedCohort} onChange={e=>setSelectedStartup(e.target.value)}><option value="">Select a startup</option>{startups.filter(item=>item.cohortId===selectedCohort).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
+   <div className="cohort-duration"><CalendarDays size={22}/><div><span>Cohort Duration</span><strong>{cohort?(cohort.startDate||'Not set')+' – '+(cohort.endDate||'Not set'):'Select a cohort'}</strong></div></div>
+  </section>
+  <section className="panel portfolio-details">
+   <div className="portfolio-section-title"><ChartNoAxesCombined size={20}/><h2>Program Details &amp; Startup Profile</h2></div>
+   <div className="portfolio-detail-columns">
+    <div className="portfolio-detail-column"><div className="portfolio-subtitle"><Rocket size={18}/><h3>Program Details</h3></div>
+     {program?<><div className="portfolio-info-row"><span>Program Name</span><strong>{program.name}</strong></div><div className="portfolio-info-row description"><span>Description</span><p>{program.description||'No description added yet.'}</p></div><div className="portfolio-dates"><div><span>Cohort Start</span><strong>{cohort?.startDate||'Not set'}</strong></div><div><span>Cohort End</span><strong>{cohort?.endDate||'Not set'}</strong></div></div></>:<EmptyState icon={FolderKanban} title="No program selected" description="Select a program above to view its description and cohort dates."/>}
+    </div>
+    <div className="portfolio-detail-column startup-profile-column"><div className="portfolio-subtitle"><BriefcaseBusiness size={18}/><h3>Startup Profile</h3></div>
+     {startup?<div className="portfolio-startup-profile">{startup.logo?<img src={startup.logo} alt={startup.name+' logo'}/>:<div className="portfolio-logo-placeholder"><Building2 size={28}/></div>}<div><h3>{startup.name}</h3><span>{startup.sector||'Sector not added'} · {cohort?.name||'Cohort not selected'}</span><p>{startup.description||'No description added yet.'}</p>{startup.website&&<a href={startup.website} target="_blank" rel="noreferrer">{startup.website} <ArrowUpRight size={13}/></a>}</div></div>:<EmptyState icon={BriefcaseBusiness} title="No startup selected" description="Select a cohort and startup to view its logo, website and profile."/>}
+    </div>
+   </div>
+  </section>
+  <section className="panel portfolio-growth">
+   <div className="portfolio-section-title growth-title"><TrendingUp size={20}/><div><h2>Business Growth</h2><p>Track revenue performance and business growth of incubated startups.</p></div></div>
+   {startup?<div className="growth-content"><div className="growth-metric-placeholder"><span>Revenue growth</span><strong>{startup.revenueGrowth||'Not added'}</strong><small>Growth percentage</small></div><div className="growth-metric-placeholder"><span>Current revenue</span><strong>{startup.currentRevenue||'Not added'}</strong><small>Latest reported revenue</small></div><div className="growth-metric-placeholder"><span>Previous revenue</span><strong>{startup.previousRevenue||'Not added'}</strong><small>Previous reporting period</small></div><div className="growth-chart-placeholder"><ChartNoAxesCombined size={25}/><strong>Revenue growth chart</strong><p>Revenue history will appear here when data is available.</p></div></div>:<EmptyState icon={TrendingUp} title="Business growth data will appear here" description="Select a startup to view revenue growth, current revenue, previous revenue and performance trends."/>}
+  </section>
+  <section className="panel portfolio-connections">
+   <div className="portfolio-section-title connections-title"><Handshake size={20}/><div><h2>Industry Connect &amp; Market Connect</h2><p>Showcase industry collaborations, market linkages and strategic connections.</p></div></div>
+   {startup?<div className="connection-columns"><div><h3>Industry Connect</h3>{startup.industryConnections?.length?startup.industryConnections.map((name,i)=><div className="connection-row" key={i}><Building2 size={16}/>{name}</div>):<p className="connection-muted">No industry connections added yet.</p>}</div><div><h3>Market Connect</h3>{startup.marketConnections?.length?startup.marketConnections.map((name,i)=><div className="connection-row" key={i}><Handshake size={16}/>{name}</div>):<p className="connection-muted">No market connections added yet.</p>}</div><div><h3>Connected Organisations</h3>{startup.connectedOrganisations?.length?startup.connectedOrganisations.map((name,i)=><span className="organisation-chip" key={i}>{name}</span>):<p className="connection-muted">No connected organisations added yet.</p>}</div></div>:<EmptyState icon={Handshake} title="No connections to display" description="Select a startup to view its industry partners, market connections and connected organisations."/>}
+  </section>
+  <section className="panel success-portfolio">
+   <div className="success-heading"><div><span className="success-icon"><TrendingUp size={20}/></span><div><h2>Success Portfolio</h2><p>Startups with funding achievements and investor support.</p></div></div></div>
+   {successStartups.length?<div className="success-startup-grid">{successStartups.map(item=><article className="success-startup-card" key={item.id}><div className="success-startup-head">{item.logo?<img src={item.logo} alt={item.name+' logo'}/>:<div className="portfolio-logo-placeholder"><Building2 size={23}/></div>}<div><h3>{item.name}</h3><span>{item.sector||'Sector not added'}</span></div></div><div className="success-metrics"><div><Wallet size={17}/><span>Funds Raised</span><strong>{item.fundsRaised||'Not disclosed'}</strong></div><div><Users size={17}/><span>Investors</span><strong>{item.investors?.length?item.investors.join(', '):'Not added'}</strong></div></div></article>)}</div>:<EmptyState icon={TrendingUp} title="No success stories added yet" description="Funding achievements and investor details will appear here when startup records are available."/>}
+  </section>
+  <section className="panel exit-portfolio">
+   <div className="portfolio-section-title exit-title"><ArrowUpRight size={20}/><div><h2>Exit Portfolio</h2><p>Showcase startups that have successfully exited and their investment outcomes.</p></div></div>
+   {startup?<div className="exit-metrics-grid"><div className="exit-startup-name">{startup.logo?<img src={startup.logo} alt={startup.name+' logo'}/>:<div className="portfolio-logo-placeholder"><Building2 size={25}/></div>}<strong>{startup.name}</strong>{startup.website&&<a href={startup.website} target="_blank" rel="noreferrer">Website <ArrowUpRight size={12}/></a>}</div><div className="exit-metric"><span>Investment Amount</span><strong>{startup.investmentAmount||'Not added'}</strong></div><div className="exit-metric"><span>Exit Amount</span><strong>{startup.exitAmount||'Not added'}</strong></div><div className="exit-metric"><span>ROI</span><strong>{startup.roi||'Not added'}</strong></div><div className="exit-metric"><span>Growth of Investment</span><strong>{startup.investmentGrowth||'Not added'}</strong></div><div className="exit-metric"><span>Exit Type</span><strong>{startup.exitType||'Not added'}</strong></div></div>:<EmptyState icon={Target} title="No exit records available" description="Select a startup to view its investment amount, exit amount, ROI, investment growth and exit type."/>}
+  </section>
+ </div>
+}
+function PitchToUs({onNotify}){
+ const [submitted,setSubmitted]=useState(false);
+ const submit=e=>{e.preventDefault();setSubmitted(true);onNotify('Pitch submission saved in this preview. Backend submission is not connected yet.')};
+ return <div className="page-content module-page pitch-page">
+  <section className="module-heading"><div><div className="eyebrow"><i/> STARTUP INTAKE</div><h1>Pitch to Us</h1><p>Tell us about your startup, the problem you are solving and the support you need.</p></div><a className="btn secondary" href="https://derbifoundation.com/pitch-to-us/" target="_blank" rel="noreferrer">View DERBI reference <ArrowUpRight size={14}/></a></section>
+  <div className="pitch-intro"><div><span className="public-eyebrow">START YOUR INCUBATION JOURNEY</span><h2>Have an idea with the potential to make a difference?</h2><p>Share your details and pitch deck. Our incubation team can review your proposal and understand how the incubator may support your journey.</p></div><div className="pitch-steps"><span><b>01</b> Share your idea</span><span><b>02</b> Select support needs</span><span><b>03</b> Submit your pitch deck</span></div></div>
+  <form className="panel pitch-form" onSubmit={submit}>
+   <div className="pitch-section-head"><div><h2>Founder and startup details</h2><p>Fields marked * are required.</p></div><span className="status new">New pitch</span></div>
+   <div className="form-grid">
+    <div className="field"><label>Founder name *</label><input required placeholder="Your full name"/></div>
+    <div className="field"><label>Email address *</label><input required type="email" placeholder="name@example.com"/></div>
+    <div className="field"><label>Mobile number *</label><input required type="tel" pattern="[0-9+() -]{10,15}" placeholder="10-digit mobile number"/></div>
+    <div className="field"><label>LinkedIn profile</label><input type="url" placeholder="https://linkedin.com/in/..."/></div>
+    <div className="field"><label>Startup / entity name *</label><input required placeholder="Name of your startup"/></div>
+    <div className="field"><label>Registered location / HQ *</label><input required placeholder="City, State"/></div>
+    <div className="field"><label>Website</label><input type="url" placeholder="https://yourstartup.com"/></div>
+    <div className="field"><label>Sector *</label><select required defaultValue=""><option value="" disabled>Select sector</option><option>AgriTech</option><option>Artificial Intelligence</option><option>Biotechnology</option><option>CleanTech</option><option>DeepTech</option><option>Education</option><option>HealthTech</option><option>Manufacturing</option><option>Mobility</option><option>Other</option></select></div>
+   </div>
+   <div className="pitch-section-head"><div><h2>About your innovation</h2><p>Help us understand the problem, solution and current stage.</p></div></div>
+   <div className="field"><label>Problem statement and how it is addressed today *</label><textarea required placeholder="Describe the problem your target users face..."/></div>
+   <div className="field"><label>Your innovation and how it solves the problem *</label><textarea required placeholder="Explain your product, technology or solution..."/></div>
+   <div className="form-grid">
+    <div className="field"><label>Stage of idea *</label><select required defaultValue=""><option value="" disabled>Select current stage</option><option>Idea</option><option>Research and validation</option><option>Prototype</option><option>Minimum viable product</option><option>Early revenue</option><option>Growth</option></select></div>
+    <div className="field"><label>Program you are interested in *</label><select required defaultValue=""><option value="" disabled>Select a program</option><option>Pre-incubation</option><option>Incubation</option><option>Acceleration</option><option>Technology / deep-tech support</option><option>Not sure yet</option></select></div>
+    <div className="field"><label>Funding scheme of interest</label><select defaultValue=""><option value="">Select a scheme</option><option>NIDHI EIR</option><option>NIDHI PRAYAS</option><option>MeitY TIDE 2.0</option><option>NIDHI Seed Support</option><option>Startup India Seed Fund</option><option>Need guidance</option></select></div>
+    <div className="field"><label>Support you are looking for *</label><select required defaultValue=""><option value="" disabled>Select support</option><option>Mentorship</option><option>Prototype development</option><option>Funding guidance</option><option>Market access</option><option>Lab / infrastructure</option><option>Business development</option><option>Multiple support areas</option></select></div>
+   </div>
+   <div className="field"><label>Upload pitch deck (PDF or PPT/PPTX)</label><input type="file" accept=".pdf,.ppt,.pptx"/></div>
+   <div className="pitch-consent"><label><input type="checkbox" required/> I confirm that the information shared is accurate and I agree to be contacted about this pitch.</label></div>
+   <div className="pitch-submit"><span>Review your details before submitting.</span><button className="btn primary" type="submit">Submit pitch <ArrowUpRight size={15}/></button></div>
+   {submitted&&<p className="pitch-success"><CheckCircle2 size={16}/> Your pitch details are ready in this preview. Connect a backend to receive and store submissions.</p>}
+  </form>
+ </div>
+}
+
+function ProfilePanel({onNotify}){
+ const [section,setSection]=useState('basic');
+ const [saving,setSaving]=useState(false);
+ const formRef=useRef(null);
+ useEffect(()=>{
+  const token=localStorage.getItem('access_token');
+  if(!token) return;
+  fetch(`${API_BASE_URL}/incubator/profile`,{headers:{'Authorization':`Bearer ${token}`}})
+   .then(async response=>{
+    if(response.status===404) return null;
+    if(!response.ok) throw new Error('Could not load the saved incubator profile.');
+    return response.json();
+   })
+   .then(profile=>{
+    if(!profile||!formRef.current) return;
+    Object.entries(profile).forEach(([key,value])=>{
+     const fieldName=key.replace(/_([a-z])/g,(_,letter)=>letter.toUpperCase());
+     const field=formRef.current.elements.namedItem(fieldName);
+     if(field&&field.type!=='file'&&value!=null) field.value=value;
+    });
+   })
+   .catch(error=>onNotify(error.message));
+ },[]);
+ const saveProfile=async e=>{
+  const form=e.currentTarget.closest('form');
+  const fd=new FormData(form);
+  const required=['incubatorName','organisationName','associationName','accreditationDetails','incubatorType','website','address','googleMaps','linkedin','mission','vision','purpose','domain','programList','servicesList','contactPerson','contactEmail','contactPhone','supportEmail','supportPhone','supportDetails'];
+  const missing=required.find(name=>!String(fd.get(name)||'').trim());
+  if(missing){setSection(['incubatorName','organisationName','associationName','accreditationDetails','incubatorType','website','address','googleMaps','linkedin'].includes(missing)?'basic':'details');onNotify('Please complete all required profile fields before saving.');return;}
+  const token=localStorage.getItem('access_token');
+  if(!token){onNotify('Please log in again before saving your profile.');return;}
+  const value=name=>String(fd.get(name)||'').trim();
+  const payload={
+   incubator_name:value('incubatorName'),
+   organization_name:value('organisationName'),
+   association:[value('associationName'),value('accreditationDetails')].filter(Boolean).join(' | '),
+   incubator_type:value('incubatorType'),
+   website:value('website'),
+   address:[value('officeInformation'),value('address'),value('googleMaps')].filter(Boolean).join(' | '),
+   mission:value('mission'),
+   vision:[value('vision'),value('purpose')].filter(Boolean).join(' | '),
+   domains:[value('domain'),value('programList'),value('servicesList')].filter(Boolean).join(' | '),
+   linkedin_url:value('linkedin')
+  };
+  setSaving(true);
+  try{
+   const headers={'Authorization':`Bearer ${token}`};
+   const existing=await fetch(`${API_BASE_URL}/incubator/profile`,{headers});
+   const method=existing.ok?'PUT':existing.status===404?'POST':null;
+   if(!method){const err=await existing.json().catch(()=>({}));throw new Error(err.detail||'Could not check the existing profile.');}
+   const response=await fetch(`${API_BASE_URL}/incubator/profile`,{method,headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.detail||'Profile could not be saved.');
+   const picture=form.elements.namedItem('companyPicture')?.files?.[0];
+   if(picture){
+    const imageData=new FormData();imageData.append('image',picture);
+    const imageResponse=await fetch(`${API_BASE_URL}/incubator/profile/image`,{method:'POST',headers,body:imageData});
+    const imageResult=await imageResponse.json().catch(()=>({}));
+    if(!imageResponse.ok)throw new Error(imageResult.detail||'Profile saved, but image upload failed.');
+    onNotify('Incubator profile and company image saved successfully.');
+   }else onNotify(method==='POST'?'Incubator profile created successfully.':'Incubator profile updated successfully.');
+  }catch(error){onNotify(error.message||'Unable to save the profile.');}
+  finally{setSaving(false);}
+ };
+ return <div className="profile-layout"><div className="panel profile-main">
+  <div className="profile-banner"><div className="profile-brand">I</div><div><h2>Incubator profile</h2><p>Complete your incubator information and add your team.</p></div></div>
+  <div className="profile-section-tabs" role="tablist" aria-label="Incubator profile sections">
+   {[{id:'basic',label:'Basic Information',icon:Building2},{id:'team',label:'Team & Leadership',icon:Users},{id:'board',label:'Board of Advisors',icon:GraduationCap},{id:'details',label:'Profiles in Detail',icon:IdCard}].map(item=>{const Icon=item.icon;return <button type="button" role="tab" aria-selected={section===item.id} key={item.id} className={section===item.id?'selected':''} onClick={()=>setSection(item.id)}><Icon size={16}/>{item.label}</button>})}
+  </div>
+  <form ref={formRef} className="profile-fields incubator-profile-form" onSubmit={e=>e.preventDefault()}>
+   <section data-profile-section="basic" hidden={section!=='basic'}><h3>Basic information</h3><div className="form-grid">
+    <div className="field"><label>Incubator name <span className="required-mark">*</span></label><input required name="incubatorName" placeholder="Enter incubator name"/></div>
+    <div className="field"><label>Organisation name <span className="required-mark">*</span></label><input required name="organisationName" placeholder="Enter registered organisation name"/></div>
+    <div className="field"><label>Association name <span className="required-mark">*</span></label><input required name="associationName" placeholder="Enter associated organisation or institution"/></div>
+    <div className="field"><label>Accreditation details <span className="required-mark">*</span></label><input required name="accreditationDetails" placeholder="Enter accreditation or recognition details"/></div>
+    <div className="field"><label>Incubator type <span className="required-mark">*</span></label><select required name="incubatorType" defaultValue=""><option value="" disabled>Select incubator type</option><option>Virtual</option><option>Physical</option><option>Office</option></select></div>
+   </div>
+   <h3>Office information</h3><p className="profile-section-help">Add your incubator's office, website and location details.</p><div className="form-grid office-info-group">
+    <div className="field full"><label>Office information <span className="required-mark">*</span></label><textarea required name="officeInformation" placeholder="Describe your office facilities, workspace and infrastructure."/></div>
+    <div className="field"><label>Company picture / Logo <span className="muted">(PNG, JPG or WebP (max 5 MB))</span></label><input name="companyPicture" type="file" accept="image/*"/></div>
+    <div className="field"><label>Website <span className="required-mark">*</span></label><input required name="website" type="url" placeholder="https://yourorganisation.org"/></div>
+    <div className="field full"><label>Address <span className="required-mark">*</span></label><textarea required name="address" placeholder="Enter the complete office address."/></div>
+    <div className="field full"><label>Google Maps link <span className="required-mark">*</span></label><input required name="googleMaps" type="url" placeholder="Paste your Google Maps location link."/></div>
+   </div>
+   <h3>Social media links</h3><p className="profile-section-help">LinkedIn is required. Other social media links are optional.</p><div className="form-grid">
+    <div className="field"><label>LinkedIn <span className="required-mark">*</span></label><input required type="url" name="linkedin" placeholder="https://www.linkedin.com/company/..."/></div>
+    <div className="field"><label>Instagram</label><input type="url" name="instagram" placeholder="https://www.instagram.com/..."/></div>
+    <div className="field"><label>Facebook</label><input type="url" name="facebook" placeholder="https://www.facebook.com/..."/></div>
+    <div className="field"><label>YouTube</label><input type="url" name="youtube" placeholder="https://www.youtube.com/..."/></div>
+    <div className="field"><label>X (Twitter)</label><input type="url" name="twitter" placeholder="https://x.com/..."/></div>
+   </div></section>
+   <section data-profile-section="team" hidden={section!=='team'}><h3>Team &amp; Leadership</h3><p className="profile-section-help">Introduce the people who lead and manage your incubator.</p><TeamGroup title="Incubator Leadership" description="Add your CEO, director, manager or head of incubator." roles={["CEO","Director","Manager","Head of Incubator","Other"]}/><TeamGroup title="Managing Team" description="Add the people responsible for daily operations and programmes." roles={["Program Manager","Operations Manager","Community Manager","Finance Manager","Other"]}/></section>
+   <section data-profile-section="board" hidden={section!=='board'}><h3>Board of Advisors</h3><p className="profile-section-help">Add experienced professionals who provide strategic guidance to your incubator.</p><TeamGroup title="Board of Advisors" description="Add chairpersons, industry experts and academic advisors." roles={["Chairperson","Advisor","Industry Expert","Academic Advisor","Other"]}/></section>
+   <section data-profile-section="details" hidden={section!=='details'}>
+    <h3>Profiles in Detail</h3>
+    <p className="profile-section-help">Tell startups about your incubator, its focus areas, programmes and the support you provide.</p>
+    <h3>Mission, Vision & Purpose</h3>
+    <div className="form-grid">
+     <div className="field full"><label>Mission <span className="required-mark">*</span></label><textarea required name="mission" placeholder="Describe your incubator's mission."/></div>
+     <div className="field full"><label>Vision <span className="required-mark">*</span></label><textarea required name="vision" placeholder="Describe the long-term vision of your incubator."/></div>
+     <div className="field full"><label>Purpose <span className="required-mark">*</span></label><textarea required name="purpose" placeholder="Explain why your incubator was established and the value it aims to create."/></div>
+    </div>
+    <h3>Domain & Focus Areas</h3>
+    <div className="form-grid">
+     <div className="field full"><label>Domain <span className="required-mark">*</span></label><textarea required name="domain" placeholder="List your focus domains, such as technology, healthcare, agriculture or clean energy."/></div>
+    </div>
+    <h3>Programs & Services</h3>
+    <div className="form-grid">
+     <div className="field full"><label>Program list <span className="required-mark">*</span></label><textarea required name="programList" placeholder="List your incubation, acceleration, pre-incubation or other programmes."/></div>
+     <div className="field full"><label>Services list <span className="required-mark">*</span></label><textarea required name="servicesList" placeholder="List the services you provide, such as mentoring, workspace, funding guidance or networking."/></div>
+    </div>
+    <h3>Contact Information</h3>
+    <div className="form-grid">
+     <div className="field"><label>Contact person <span className="required-mark">*</span></label><input required name="contactPerson" placeholder="Enter contact person's name"/></div>
+     <div className="field"><label>Contact email <span className="required-mark">*</span></label><input required type="email" name="contactEmail" placeholder="contact@example.org"/></div>
+     <div className="field"><label>Contact phone <span className="required-mark">*</span></label><input required type="tel" name="contactPhone" placeholder="Enter contact phone number"/></div>
+    </div>
+    <h3>Support Information</h3>
+    <div className="form-grid">
+     <div className="field"><label>Support email <span className="required-mark">*</span></label><input required type="email" name="supportEmail" placeholder="support@example.org"/></div>
+     <div className="field"><label>Support phone <span className="required-mark">*</span></label><input required type="tel" name="supportPhone" placeholder="Enter support phone number"/></div>
+     <div className="field full"><label>Support details <span className="required-mark">*</span></label><textarea required name="supportDetails" placeholder="Describe the assistance available to startups and how they can request support."/></div>
+    </div>
+   </section>
+   <div className="profile-save"><span>{section==='basic'?'* Required fields must be completed. Social media links other than LinkedIn are optional.':'* Complete all required fields in Basic Information and Profiles in Detail before saving. Team and advisor storage will be connected separately.'}</span><button className="btn primary" type="button" onClick={saveProfile} disabled={saving}>{saving?'Saving...':'Save incubator profile'}</button></div>
+  </form>
+ </div>
+ <div className="profile-side"><div className="panel"><div className="panel-heading"><h2>Profile completion</h2><strong>0%</strong></div><div className="progress"><i className="blue" style={{width:'0%'}}/></div><p className="muted">Complete the required information to build your incubator profile.</p><p className="completion pending">○ Basic information</p><p className="completion pending">○ Team & Leadership</p><p className="completion pending">○ Board of Advisors</p></div><div className="panel tip"><Sparkles size={19}/><strong>Make your profile stand out</strong><p>Add accurate organisation, office and team details so startups can discover and understand your incubator.</p></div></div></div>
+}
+function TeamGroup({title,description,roles}){
+ const empty={name:"",email:"",phone:"",designation:"",role:roles[0]||"",customRole:"",experience:"",linkedin:"",photo:""};
+ const [draft,setDraft]=useState(empty);const [members,setMembers]=useState([]);const [showForm,setShowForm]=useState(false);
+ const update=(key,value)=>setDraft(current=>({...current,[key]:value}));
+ const updateRole=value=>setDraft(current=>({...current,role:value,customRole:""}));
+ const updatePhoto=e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>update("photo",reader.result);reader.readAsDataURL(file)};
+ const requiredValues=[draft.name,draft.email,draft.phone,draft.designation,draft.role,draft.experience,draft.linkedin,draft.photo];
+ const ready=requiredValues.every(value=>String(value).trim().length>0)&&(draft.role!=="Other"||draft.customRole.trim().length>0);
+ const add=()=>{if(!ready)return;const member={...draft,role:draft.role==="Other"?draft.customRole.trim():draft.role,id:Date.now()};setMembers(current=>[...current,member]);setDraft(empty);setShowForm(false)};
+ return <section className="team-group">
+  <div className="team-group-head"><div><h4>{title}</h4><p>{description}</p></div><button type="button" className="btn secondary team-add-btn" onClick={()=>setShowForm(v=>!v)}><Plus size={15}/>{showForm?"Close":"Add Member"}</button></div>
+  {showForm&&<div className="team-member-editor"><div className="form-grid">
+   <div className="field"><label>Member photo <span className="required-mark">*</span></label><input type="file" accept="image/*" required onChange={updatePhoto}/>{draft.photo&&<img className="team-photo-preview" src={draft.photo} alt="Member photo preview"/>}</div>
+   <div className="field"><label>Full name <span className="required-mark">*</span></label><input required value={draft.name} onChange={e=>update("name",e.target.value)} placeholder="Enter the member's full name"/></div>
+   <div className="field"><label>Email address <span className="required-mark">*</span></label><input required type="email" value={draft.email} onChange={e=>update("email",e.target.value)} placeholder="name@example.com"/></div>
+   <div className="field"><label>Phone number <span className="required-mark">*</span></label><input required type="tel" value={draft.phone} onChange={e=>update("phone",e.target.value)} placeholder="Enter phone number"/></div>
+   <div className="field"><label>Designation <span className="required-mark">*</span></label><input required value={draft.designation} onChange={e=>update("designation",e.target.value)} placeholder="Enter designation"/></div>
+   <div className="field"><label>Role <span className="required-mark">*</span></label><select required value={draft.role} onChange={e=>updateRole(e.target.value)}>{roles.map(role=><option key={role} value={role}>{role}</option>)}</select></div>
+   {draft.role==="Other"&&<div className="field"><label>Enter role <span className="required-mark">*</span></label><input required value={draft.customRole} onChange={e=>update("customRole",e.target.value)} placeholder="Enter the member's role"/></div>}
+   <div className="field"><label>LinkedIn profile <span className="required-mark">*</span></label><input required type="url" value={draft.linkedin} onChange={e=>update("linkedin",e.target.value)} placeholder="https://www.linkedin.com/in/..."/></div>
+   <div className="field full"><label>Brief experience <span className="required-mark">*</span></label><textarea required value={draft.experience} onChange={e=>update("experience",e.target.value)} placeholder="Describe the member's experience, expertise and key achievements."/></div>
+  </div><div className="team-editor-actions"><span><span className="required-mark">*</span> All fields, including the member photo, are required.</span><button type="button" className="btn primary" onClick={add} disabled={!ready}>Add Member</button></div></div>}
+  {members.length===0?<div className="team-empty"><Users size={18}/><span>No members have been added yet.</span></div>:<div className="team-member-list">{members.map(member=><div className="team-member-row" key={member.id}><img className="team-member-photo" src={member.photo} alt={member.name}/><div className="team-member-info"><strong>{member.name}</strong><span>{member.designation} · {member.role}</span><span>{member.email} · {member.phone}</span><span><a href={member.linkedin} target="_blank" rel="noreferrer">View LinkedIn profile</a></span><p>{member.experience}</p></div><button type="button" className="team-remove" onClick={()=>setMembers(current=>current.filter(item=>item.id!==member.id))}>Remove</button></div>)}</div>}
+ </section>
+}
+function Field({label,placeholder}){return <div className="field"><label>{label}</label><input placeholder={placeholder}/></div>}
+function ProgramModal({onClose,onCreate}){
+ const [name,setName]=useState('');const [type,setType]=useState('Incubation');
+ return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="modal"><div className="modal-head"><div><span className="eyebrow">PROGRAM MANAGEMENT</span><h2>Create a new program</h2><p>Set up the basics. Configure the application form next.</p></div><button className="icon-btn" onClick={onClose}><X size={19}/></button></div><form onSubmit={e=>{e.preventDefault();onCreate()}}><div className="field"><label>Program name *</label><input required value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Startup Launchpad 2027"/></div><div className="field"><label>Program type</label><select value={type} onChange={e=>setType(e.target.value)}><option>Incubation</option><option>Acceleration</option><option>Pre-incubation</option><option>Special cohort</option></select></div><div className="form-grid"><Field label="Start date" placeholder=""/><Field label="End date" placeholder=""/></div><div className="field"><label>Short description</label><textarea placeholder="What will startups gain from this program?"/></div><div className="modal-actions"><button type="button" className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary" type="submit"><Plus size={16}/> Create draft</button></div></form></div></div>
 }
