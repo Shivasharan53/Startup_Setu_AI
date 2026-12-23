@@ -1194,3 +1194,32 @@ a:focus-visible {
 @media(max-width:650px){
  .public-home .public-hero-copy h1.public-hero-headline{font-size:clamp(25px,6vw,37px)}
 }
+
+
+/* Readability pass: increase small text across incubator screens */
+.app-shell :is(p,small,label,th,td,button,input,textarea,select,a,li),
+.auth-shell :is(p,small,label,button,input,textarea,select,a),
+.public-home :is(p,small,label,button,input,textarea,select,a){
+  font-size:max(12px,1.1em) !important;
+}
+.app-shell :is(.nav-label,.top-nav-label,.eyebrow,.stat-top,.legend,.table-footer,.muted),
+.auth-shell :is(.auth-caption,.auth-helper),
+.public-home :is(.public-eyebrow,.public-trust span,.campus-float small){
+  font-size:max(12px,1.1em) !important;
+}
+.app-shell :is(h1,h2,h3),
+.auth-shell :is(h1,h2,h3),
+.public-home :is(h1,h2,h3){
+  line-height:1.25;
+}
+.app-shell :is(input,textarea,select),
+.auth-shell :is(input,textarea,select){
+  min-height:40px;
+}
+@media(max-width:650px){
+  .app-shell :is(p,small,label,th,td,button,input,textarea,select,a,li),
+  .auth-shell :is(p,small,label,button,input,textarea,select,a),
+  .public-home :is(p,small,label,button,input,textarea,select,a){
+    font-size:max(12px,1.08em) !important;
+  }
+}
