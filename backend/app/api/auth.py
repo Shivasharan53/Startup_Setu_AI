@@ -1,5 +1,6 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -18,6 +19,16 @@ from app.core.security import (
 from app.core.dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+class AccountUpdateRequest(BaseModel):
+    full_name: str = Field(min_length=2, max_length=150)
+    email: EmailStr
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8)
 
 
 @router.post("/register", response_model=UserResponse, status_code=201)
@@ -63,3 +74,40 @@ def get_my_profile(
     current_user: User = Depends(get_current_user)
 ):
     return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+def update_my_profile(
+    data: AccountUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    existing_user = db.query(User).filter(
+        User.email == data.email,
+        User.id != current_user.id
+    ).first()
+    if existing_user:
+        raise HTTPException(status_code=409, detail="That email address is already in use.")
+
+    current_user.full_name = data.full_name.strip()
+    current_user.email = data.email
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
+@router.post("/change-password")
+def change_my_password(
+    data: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if not verify_password(data.current_password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
+
+    if verify_password(data.new_password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="Choose a password different from your current password.")
+
+    current_user.password_hash = hash_password(data.new_password)
+    db.commit()
+    return {"message": "Password changed successfully."}
