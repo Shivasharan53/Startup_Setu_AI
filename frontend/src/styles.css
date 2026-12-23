@@ -1153,13 +1153,13 @@ a:focus-visible {
 }
 
 
-/* Continuous left-to-right homepage headline marquee */
+/* Single-copy homepage headline: glide left to right, then repeat */
 .public-home .public-hero-headline{
  display:block;
  width:100%;
  max-width:100%;
  overflow:hidden;
- white-space:nowrap;
+ white-space:normal;
  background:none;
  -webkit-text-fill-color:initial;
  color:#3159c9;
@@ -1171,27 +1171,27 @@ a:focus-visible {
  white-space:nowrap;
 }
 .public-home .headline-marquee-track{
- display:flex;
+ display:inline-flex;
  width:max-content;
  will-change:transform;
- animation:headlineMarqueeRight 12s linear infinite;
+ animation:headlineGlideRight 10s linear infinite;
 }
 .public-home .headline-marquee-track>span{
  display:block;
  flex:0 0 auto;
- padding-right:2.5rem;
+ padding-right:2rem;
  white-space:nowrap;
  background:linear-gradient(100deg,#3159c9 0%,#7654c8 55%,#d77d43 100%);
  -webkit-background-clip:text;
  background-clip:text;
  -webkit-text-fill-color:transparent;
 }
-@keyframes headlineMarqueeRight{
- from{transform:translateX(-50%)}
- to{transform:translateX(0)}
+@keyframes headlineGlideRight{
+ from{transform:translateX(-100%)}
+ to{transform:translateX(100%)}
 }
 @media(max-width:650px){
- .public-home .public-hero-headline{font-size:clamp(25px,6vw,37px);white-space:nowrap}
+ .public-home .public-hero-headline{font-size:clamp(25px,6vw,37px)}
 }
 @media(prefers-reduced-motion:reduce){
  .public-home .headline-marquee-track{animation:none;transform:none}
