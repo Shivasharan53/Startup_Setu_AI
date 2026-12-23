@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -10,8 +10,6 @@ from app.core.dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-PASSWORD_PATTERN = r"^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}$"
-
 
 class AccountUpdateRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=150)
@@ -20,11 +18,18 @@ class AccountUpdateRequest(BaseModel):
 
 class ChangePasswordRequest(BaseModel):
     current_password: str
-    new_password: str = Field(
-        min_length=8,
-        pattern=PASSWORD_PATTERN,
-        description="At least 8 characters, including uppercase, lowercase, and a number."
-    )
+    new_password: str = Field(min_length=8)
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password_strength(cls, value: str) -> str:
+        if not any(char.islower() for char in value):
+            raise ValueError("Password must contain at least one lowercase letter.")
+        if not any(char.isupper() for char in value):
+            raise ValueError("Password must contain at least one uppercase letter.")
+        if not any(char.isdigit() for char in value):
+            raise ValueError("Password must contain at least one number.")
+        return value
 
 
 @router.post("/register", response_model=UserResponse, status_code=201)
