@@ -132,16 +132,101 @@ function DemoWorkspace({onExit}){
 
 function PublicHome({onLogin,onRegister,onDemo}){
  const [publicSection,setPublicSection]=useState('home');
- const openSection=section=>{setPublicSection(section);window.scrollTo({top:0,behavior:'smooth'});};
- return <div className="public-home">
-  <header className="public-nav"><a className="public-brand" href="#home" onClick={e=>{e.preventDefault();openSection('home')}}><img className="brand-logo-image public-logo-image" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></a><nav><button className={publicSection==='home'?'active':''} onClick={()=>openSection('home')}>Home</button><button className={publicSection==='platform'?'active':''} onClick={()=>openSection('platform')}>Platform</button><button className={publicSection==='ecosystem'?'active':''} onClick={()=>openSection('ecosystem')}>Ecosystem</button><button className={publicSection==='impact'?'active':''} onClick={()=>openSection('impact')}>Impact</button></nav><div className="public-nav-actions"><button className="public-login" onClick={onLogin}>Log in</button><button className="public-login" onClick={onDemo}>View live demo</button><button className="btn primary" onClick={onRegister}>Register incubator <ArrowUpRight size={15}/></button></div></header>
-  <main id="home">
-   {publicSection==='home'&&<><section className="public-hero"><div className="public-hero-copy"><span className="public-eyebrow"><i/> THE INCUBATOR MANAGEMENT PLATFORM</span><h1 className="public-hero-headline">Turn startup potential into real-world impact.</h1><p>One connected workspace to manage incubation programs, discover promising founders, support startups and grow your innovation ecosystem.</p><div className="public-trust"><span><CheckCircle2 size={15}/> Programs & cohorts</span><span><CheckCircle2 size={15}/> Startup portfolio</span><span><CheckCircle2 size={15}/> Mentor network</span></div></div><a className="public-campus-visual" href="#incubator-overview" aria-label="Open incubator overview"><div className="campus-sunlight"/><div className="campus-building"><div className="campus-roof"><span>STARTUP INCUBATOR</span></div><div className="campus-glass"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div><div className="campus-entry"><b>INNOVATION</b><small>IDEAS • PEOPLE • IMPACT</small></div></div><div className="campus-tree tree-left"/><div className="campus-tree tree-right"/><div className="campus-path"/><div className="campus-float campus-float-one"><span>✦</span><div><b>Ideas grow here</b><small>From concept to venture</small></div></div><div className="campus-float campus-float-two"><span>↗</span><div><b>Built for founders</b><small>Programs · Mentors · Growth</small></div></div></a><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/></section><section className="public-overview" id="incubator-overview"><div className="overview-heading"><span className="public-eyebrow"><i/> INCUBATOR OVERVIEW</span><h2>Your ecosystem at a glance</h2><p>A clear view of the work happening across your incubation journey.</p></div><div className="overview-metrics"><article className="metric-blue"><span>01</span><small>Active programs</small><strong>00</strong><em>Across key domains</em></article><article className="metric-violet"><span>02</span><small>Startup applications</small><strong>00</strong><em>From emerging founders</em></article><article className="metric-orange"><span>03</span><small>Portfolio startups</small><strong>00</strong><em>Selected for support</em></article><article className="metric-green"><span>04</span><small>Mentor network</small><strong>00</strong><em>People supporting founders</em></article></div></section></>}
-   {publicSection==='platform'&&<section className="public-features public-single-section"><div className="public-section-heading"><span className="public-eyebrow">BUILT FOR INCUBATORS</span><h2>Everything your incubator needs, in one place.</h2><p>Manage daily operations and support startups through every stage.</p></div><div className="public-feature-grid"><article><span className="feature-icon violet"><Rocket size={21}/></span><h3>Programs & cohorts</h3><p>Create programs, publish opportunities and manage each cohort from one workspace.</p></article><article><span className="feature-icon blue"><ClipboardList size={21}/></span><h3>Application management</h3><p>Review applications, evaluate founders and manage startup selection.</p></article><article><span className="feature-icon green"><Users size={21}/></span><h3>Startup support</h3><p>Organise onboarding, mentor connections, sessions and startup progress.</p></article><article><span className="feature-icon orange"><ChartNoAxesCombined size={21}/></span><h3>Insights & outcomes</h3><p>Track funding, traction, program performance and portfolio outcomes.</p></article></div></section>}
-   {publicSection==='ecosystem'&&<section className="public-ecosystem public-single-section"><div><span className="public-eyebrow">GROW TOGETHER</span><h2>Bring your startup ecosystem together.</h2><p>Build stronger connections between founders, mentors, investors and ecosystem partners with a shared incubator workspace.</p><button className="btn primary" onClick={onRegister}>Register your incubator <ArrowUpRight size={15}/></button></div><div className="ecosystem-pills"><span><Rocket/> Startups</span><span><GraduationCap/> Mentors</span><span><Wallet/> Investors</span><span><Handshake/> Partners</span><span><CalendarDays/> Sessions</span></div></section>}
-   {publicSection==='impact'&&<section className="public-metrics public-single-section"><div><strong>One workspace</strong><span>For the complete incubation journey</span></div><div><strong>Connected ecosystem</strong><span>Founders, mentors and investors</span></div><div><strong>Clear progress</strong><span>Track outcomes and startup growth</span></div></section>}
-  </main><footer className="public-footer"><span className="public-brand"><img className="brand-logo-image footer-logo-image" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></span><span>Incubator management, connected.</span></footer>
- </div>
+ const openSection=section=>{
+  setPublicSection(section);
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
+ return (
+  <div className="public-home">
+   <header className="public-nav">
+    <a className="public-brand" href="#home" onClick={e=>{e.preventDefault();openSection('home')}}>
+     <img className="brand-logo-image public-logo-image" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/>
+    </a>
+    <nav>
+     <button className={publicSection==='home'?'active':''} onClick={()=>openSection('home')}>Home</button>
+     <button className={publicSection==='platform'?'active':''} onClick={()=>openSection('platform')}>Platform</button>
+     <button className={publicSection==='ecosystem'?'active':''} onClick={()=>openSection('ecosystem')}>Ecosystem</button>
+     <button className={publicSection==='impact'?'active':''} onClick={()=>openSection('impact')}>Impact</button>
+    </nav>
+    <div className="public-nav-actions">
+     <button className="public-login" onClick={onLogin}>Log in</button>
+     <button className="public-login" onClick={onDemo}>View live demo</button>
+     <button className="btn primary" onClick={onRegister}>Register incubator <ArrowUpRight size={15}/></button>
+    </div>
+   </header>
+   <main id="home">
+    {publicSection==='home' && (
+     <>
+      <section className="public-hero">
+       <div className="public-hero-copy">
+        <span className="public-eyebrow"><i/> THE INCUBATOR MANAGEMENT PLATFORM</span>
+        <h1 className="public-hero-headline">Turn startup potential into real-world impact.</h1>
+        <p>One connected workspace to manage incubation programs, discover promising founders, and support startups as they grow.</p>
+        <div className="public-trust">
+         <span><CheckCircle2 size={15}/> Programs & cohorts</span>
+         <span><CheckCircle2 size={15}/> Startup portfolio</span>
+         <span><CheckCircle2 size={15}/> Mentor network</span>
+        </div>
+       </div>
+       <a className="public-campus-visual" href="#incubator-overview" aria-label="Explore the incubator overview">
+        <div className="campus-sunlight"/>
+        <div className="campus-building">
+         <div className="campus-roof"><span>STARTUP INCUBATOR</span></div>
+         <div className="campus-glass"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
+         <div className="campus-entry"><b>INNOVATION</b><small>IDEAS • PEOPLE • IMPACT</small></div>
+        </div>
+        <div className="campus-tree tree-left"/>
+        <div className="campus-tree tree-right"/>
+        <div className="campus-path"/>
+        <div className="campus-float campus-float-one"><span>✦</span><div><b>Ideas grow here</b><small>From concept to venture</small></div></div>
+        <div className="campus-float campus-float-two"><span>↗</span><div><b>Built for founders</b><small>Programs · Mentors · Growth</small></div></div>
+       </a>
+       <div className="hero-orb orb-one"/>
+       <div className="hero-orb orb-two"/>
+      </section>
+      <section className="public-overview" id="incubator-overview">
+       <div className="overview-heading">
+        <span className="public-eyebrow"><i/> INCUBATOR OVERVIEW</span>
+        <h2>Your ecosystem at a glance</h2>
+        <p>A clear view of the work happening across your incubation journey.</p>
+       </div>
+       <div className="overview-metrics">
+        <article className="metric-blue"><span>01</span><small>Active programs</small><strong>00</strong><em>Across key domains</em></article>
+        <article className="metric-violet"><span>02</span><small>Startup applications</small><strong>00</strong><em>From emerging founders</em></article>
+        <article className="metric-orange"><span>03</span><small>Portfolio startups</small><strong>00</strong><em>Selected for support</em></article>
+        <article className="metric-green"><span>04</span><small>Mentor network</small><strong>00</strong><em>People supporting founders</em></article>
+       </div>
+      </section>
+     </>
+    )}
+    {publicSection==='platform' && (
+     <section className="public-features public-single-section">
+      <div className="public-section-heading"><span className="public-eyebrow">BUILT FOR INCUBATORS</span><h2>Everything your incubator needs, in one place.</h2><p>Manage daily operations and support startups through every stage.</p></div>
+      <div className="public-feature-grid">
+       <article><span className="feature-icon violet"><Rocket size={21}/></span><h3>Programs & cohorts</h3><p>Create programs, publish opportunities and manage each cohort from one workspace.</p></article>
+       <article><span className="feature-icon blue"><ClipboardList size={21}/></span><h3>Application management</h3><p>Review applications, evaluate founders and manage startup selection.</p></article>
+       <article><span className="feature-icon green"><Users size={21}/></span><h3>Startup support</h3><p>Organise onboarding, mentor connections, sessions and startup progress.</p></article>
+       <article><span className="feature-icon orange"><ChartNoAxesCombined size={21}/></span><h3>Insights & outcomes</h3><p>Track funding, traction, program performance and portfolio outcomes.</p></article>
+      </div>
+     </section>
+    )}
+    {publicSection==='ecosystem' && (
+     <section className="public-ecosystem public-single-section">
+      <div><span className="public-eyebrow">GROW TOGETHER</span><h2>Bring your startup ecosystem together.</h2><p>Build stronger connections between founders, mentors, investors and ecosystem partners with a shared incubator workspace.</p><button className="btn primary" onClick={onRegister}>Register your incubator <ArrowUpRight size={15}/></button></div>
+      <div className="ecosystem-pills"><span><Rocket/> Startups</span><span><GraduationCap/> Mentors</span><span><Wallet/> Investors</span><span><Handshake/> Partners</span><span><CalendarDays/> Sessions</span></div>
+     </section>
+    )}
+    {publicSection==='impact' && (
+     <section className="public-metrics public-single-section">
+      <div><strong>One workspace</strong><span>For the complete incubation journey</span></div>
+      <div><strong>Connected ecosystem</strong><span>Founders, mentors and investors</span></div>
+      <div><strong>Clear progress</strong><span>Track outcomes and startup growth</span></div>
+     </section>
+    )}
+   </main>
+   <footer className="public-footer"><span className="public-brand"><img className="brand-logo-image footer-logo-image" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></span><span>Incubator management, connected.</span></footer>
+  </div>
+ );
 }
 
 function AuthPage({mode,setMode,onSuccess,onBack}){
