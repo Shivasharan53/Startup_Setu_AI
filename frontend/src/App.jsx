@@ -52,7 +52,7 @@ export default function App(){
  const [demoMode,setDemoMode]=useState(false);
  const current=navGroups.flatMap(g=>g.items).find(i=>i.id===active);
  useEffect(()=>{const token=localStorage.getItem('access_token');if(!token){setAuthenticated(false);return;}fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${token}`}}).then(r=>{if(!r.ok)throw Error('Session expired');return r.json();}).then(()=>setAuthenticated(true)).catch(()=>{localStorage.removeItem('access_token');setAuthenticated(false);});},[]);
- useEffect(()=>{const timer=window.setTimeout(()=>setShowIntro(false),2400);return ()=>window.clearTimeout(timer);},[]);
+ useEffect(()=>{const timer=window.setTimeout(()=>setShowIntro(false),1100);return ()=>window.clearTimeout(timer);},[]);
  const filtered=apps;
  const searchIndex=[
   {id:'profile',label:'Basic Information',section:'basic',icon:Building2,keywords:'profile basic info incubator name organisation association accreditation office website address google maps social media linkedin'},
