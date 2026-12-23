@@ -1175,7 +1175,7 @@ a:focus-visible {
  width:max-content;
  max-width:none;
  will-change:transform;
- animation:headlineGlideRight 8s linear infinite !important;
+ animation:headlineGlideRight 18s linear infinite !important;
 }
 .public-home .public-hero-copy h1 .headline-marquee-track>span{
  display:block;
