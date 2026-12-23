@@ -1086,3 +1086,20 @@ a:focus-visible {
  .tree-right{transform:scale(.65);transform-origin:bottom}
  .campus-entry{left:37%;width:26%}
 }
+
+/* Real-world photo treatment for the clickable incubator feature */
+.public-campus-visual{display:block;position:relative;min-height:410px;height:410px;max-width:650px;width:100%;justify-self:center;align-self:center;overflow:hidden;border:1px solid #d6e5f3;border-radius:28px;background:#dcebf5 url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=85") center 48%/cover no-repeat;box-shadow:0 24px 55px #345d9425;text-decoration:none;cursor:pointer;transition:transform .25s ease,box-shadow .25s ease}
+.public-campus-visual:hover{transform:translateY(-3px);box-shadow:0 30px 65px #345d9430}
+.public-campus-visual:focus-visible{outline:3px solid #3976bd;outline-offset:4px}
+.public-campus-visual:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#132e4512 35%,#132e4566 100%);z-index:0}
+.public-campus-visual .campus-sunlight{display:none}
+.public-campus-visual .campus-building{display:none}
+.public-campus-visual .campus-tree{display:none}
+.public-campus-visual .campus-path{display:none}
+.public-campus-visual .campus-float{z-index:2;backdrop-filter:blur(8px);background:rgba(255,255,255,.94);border:1px solid #ffffffd9;box-shadow:0 12px 30px #102b452d}
+.public-campus-visual .campus-float-one{top:22px;left:22px}
+.public-campus-visual .campus-float-two{top:auto;bottom:22px;right:22px}
+.public-campus-visual:after{content:"Explore incubator overview  ↗";position:absolute;z-index:2;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 15px;border-radius:30px;background:#ffffffed;color:#24466c;font:700 11px Manrope,sans-serif;box-shadow:0 6px 18px #102b4525;white-space:nowrap}
+.public-campus-visual .campus-float-two{bottom:72px}
+@media(max-width:950px){.public-campus-visual{max-width:650px;height:360px;min-height:360px}}
+@media(max-width:650px){.public-campus-visual{height:280px;min-height:280px;border-radius:22px}.public-campus-visual .campus-float-one{top:12px;left:12px}.public-campus-visual .campus-float-two{right:12px;bottom:56px}.public-campus-visual:after{bottom:12px;font-size:10px}}
