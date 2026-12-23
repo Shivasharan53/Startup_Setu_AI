@@ -1206,5 +1206,5 @@ a:focus-visible {
 }
 
 /* Keep a clear gap between Go Home and the search field */
-.dashboard-home-button{margin-right:10px;flex-shrink:0}
-@media(max-width:650px){.dashboard-home-button{margin-right:3px}}
+.dashboard-home-button{margin-left:10px;flex-shrink:0}
+@media(max-width:650px){.dashboard-home-button{margin-left:3px}}
