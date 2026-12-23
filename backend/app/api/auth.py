@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field, field_validator
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -34,13 +35,16 @@ class ChangePasswordRequest(BaseModel):
 
 @router.post("/register", response_model=UserResponse, status_code=201)
 def register_user(data: RegisterRequest, db: Session = Depends(get_db)):
-    existing_user = db.query(User).filter(User.email == data.email).first()
+    existing_user = db.query(User).filter(
+        or_(User.email == data.email, User.phone == data.phone)
+    ).first()
     if existing_user:
-        raise HTTPException(status_code=409, detail="Email already registered")
+        raise HTTPException(status_code=409, detail="Email address or phone number already registered")
 
     user = User(
         full_name=data.full_name,
         email=data.email,
+        phone=data.phone,
         password_hash=hash_password(data.password),
         role="incubator"
     )
@@ -52,7 +56,10 @@ def register_user(data: RegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=TokenResponse)
 def login_user(data: LoginRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == data.email).first()
+    identifier = data.identifier.strip()
+    user = db.query(User).filter(
+        or_(User.email == identifier, User.phone == identifier)
+    ).first()
     if not user or not verify_password(data.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
