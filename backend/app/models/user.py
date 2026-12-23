@@ -9,6 +9,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     full_name = Column(String(150), nullable=False)
     email = Column(String(255), unique=True, index=True, nullable=False)
+    phone = Column(String(30), unique=True, index=True, nullable=True)
     password_hash = Column(String(255), nullable=False)
     role = Column(String(30), default="incubator", nullable=False)
     is_active = Column(Boolean, default=True)
