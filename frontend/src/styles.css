@@ -833,3 +833,12 @@ a:focus-visible {
 @keyframes logoTopFromLeft{0%{transform:translateX(-105%);opacity:.25}78%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
 @keyframes logoTagFromRight{0%{transform:translateX(105%);opacity:.25}68%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.intro-splash,.intro-split-logo img{animation:none;transform:none;opacity:1}}
+
+/* Public navigation section switcher */
+.public-nav nav button{border:0;background:transparent;padding:10px 2px;font:600 12px 'DM Sans',sans-serif;color:#69768a;cursor:pointer;transition:color .18s ease}
+.public-nav nav button:hover,.public-nav nav button.active{color:#3159c9}
+.public-single-section{min-height:calc(100vh - 160px);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.public-single-section.public-features{display:block;padding-top:clamp(70px,12vh,130px);padding-bottom:70px}
+.public-single-section.public-ecosystem{width:100%;max-width:1320px;margin:0 auto;padding:60px 34px}
+.public-single-section.public-metrics{gap:35px;padding:70px 34px}
+@media(max-width:650px){.public-nav nav{gap:16px}.public-nav nav button{font-size:12px}.public-single-section.public-metrics{flex-direction:column;align-items:stretch;gap:22px}.public-single-section.public-ecosystem{padding:42px 20px}}
