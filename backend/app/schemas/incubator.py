@@ -42,5 +42,6 @@ class IncubatorProfileResponse(BaseModel):
     vision: Optional[str] = None
     domains: Optional[str] = None
     linkedin_url: Optional[str] = None
+    image_url: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
