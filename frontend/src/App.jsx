@@ -252,7 +252,7 @@ function AuthPage({mode,setMode,onSuccess,onBack}){
    if(!response.ok) throw new Error(data.detail||'Authentication failed.');
    let tokenData=data;
    if(register){
-    const loginResponse=await fetch(`${API_BASE_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:payload.email,password:payload.password})});
+    const loginResponse=await fetch(`${API_BASE_URL}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:payload.email,password:payload.password})});
     tokenData=await loginResponse.json();
     if(!loginResponse.ok) throw new Error(tokenData.detail||'Registration succeeded. Please log in.');
    }
