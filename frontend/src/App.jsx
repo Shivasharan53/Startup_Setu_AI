@@ -99,7 +99,7 @@ export default function App(){
 }
 
 
-function IntroSplash(){return <div className="intro-splash" role="status" aria-label="Loading PRAGYAN AI"><div className="intro-orbit intro-orbit-one"/><div className="intro-orbit intro-orbit-two"/><div className="intro-content"><img src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/><span className="intro-line"/><p>GROW WITH GYAN</p></div><span className="intro-loading"><i/></span></div>;}
+function IntroSplash(){return <div className="intro-splash" role="status" aria-label="Loading PRAGYAN AI"><div className="intro-content"><img src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></div></div>;}
 
 
 function AccountSettings({onNotify}){
