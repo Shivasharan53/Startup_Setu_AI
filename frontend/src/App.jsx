@@ -29,12 +29,7 @@ const chartData = [
  {month:'Sep',applications:21,startups:7},{month:'Oct',applications:34,startups:11},
  {month:'Nov',applications:29,startups:9},{month:'Dec',applications:42,startups:14}
 ];
-const initialApplications = [
- {name:'Aarohan Mobility',category:'Clean Mobility',date:'Today, 10:42 AM',program:'Startup Launchpad 2026',status:'New',initials:'AM',color:'peach'},
- {name:'NammaHarvest',category:'AgriTech',date:'Today, 09:18 AM',program:'Rural Innovation Cohort',status:'In review',initials:'NH',color:'green'},
- {name:'MedOrbit AI',category:'HealthTech',date:'Yesterday',program:'Startup Launchpad 2026',status:'Shortlisted',initials:'MO',color:'purple'},
- {name:'GridNest Energy',category:'ClimateTech',date:'Dec 20, 2026',program:'DeepTech Catalyst',status:'In review',initials:'GE',color:'blue'}
-];
+const initialApplications = [];
 const slug = value => value.toLowerCase().replaceAll(' ','-');
 
 export default function App(){
@@ -71,7 +66,7 @@ function PublicHome({onLogin,onRegister}){
  return <div className="public-home">
   <header className="public-nav"><a className="public-brand" href="#home"><span className="brand-mark"><Building2 size={19}/></span><strong>Startup <em>SetuAI</em></strong></a><nav><a href="#platform">Platform</a><a href="#ecosystem">Ecosystem</a><a href="#impact">Impact</a></nav><div className="public-nav-actions"><button className="public-login" onClick={onLogin}>Log in</button><button className="btn primary" onClick={onRegister}>Register incubator <ArrowUpRight size={15}/></button></div></header>
   <main id="home">
-   <section className="public-hero"><div className="public-hero-copy"><span className="public-eyebrow"><i/> THE INCUBATOR MANAGEMENT PLATFORM</span><h1>Turn startup potential into <span>real-world impact.</span></h1><p>One connected workspace to manage incubation programs, discover promising founders, support startups and grow your innovation ecosystem.</p><div className="public-hero-actions"><button className="btn primary" onClick={onRegister}>Get started <ArrowUpRight size={16}/></button><button className="btn secondary" onClick={onLogin}>Incubator login</button></div><div className="public-trust"><span><CheckCircle2 size={15}/> Programs & cohorts</span><span><CheckCircle2 size={15}/> Startup portfolio</span><span><CheckCircle2 size={15}/> Mentor network</span></div></div><div className="public-preview"><div className="preview-top"><div><span className="preview-dot"/> INCUBATOR OVERVIEW</div><span className="preview-period">This year⌄</span></div><div className="preview-title">Your ecosystem at a glance</div><div className="preview-stats"><div><small>Active programs</small><strong>04</strong><span>Across key domains</span></div><div><small>Startup applications</small><strong>128</strong><span>From emerging founders</span></div><div><small>Portfolio startups</small><strong>32</strong><span>Selected for support</span></div></div><div className="preview-chart"><div className="preview-chart-head"><strong>Application activity</strong><small>Last 6 months</small></div><div className="preview-bars"><i style={{height:'38%'}}/><i style={{height:'52%'}}/><i style={{height:'44%'}}/><i style={{height:'70%'}}/><i style={{height:'61%'}}/><i style={{height:'90%'}}/><i style={{height:'76%'}}/></div><div className="preview-months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span></div></div><div className="preview-bottom"><span><b/> Programs moving forward</span><span>Live workspace preview</span></div></div><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/></section>
+   <section className="public-hero"><div className="public-hero-copy"><span className="public-eyebrow"><i/> THE INCUBATOR MANAGEMENT PLATFORM</span><h1>Turn startup potential into <span>real-world impact.</span></h1><p>One connected workspace to manage incubation programs, discover promising founders, support startups and grow your innovation ecosystem.</p><div className="public-hero-actions"><button className="btn primary" onClick={onRegister}>Get started <ArrowUpRight size={16}/></button><button className="btn secondary" onClick={onLogin}>Incubator login</button></div><div className="public-trust"><span><CheckCircle2 size={15}/> Programs & cohorts</span><span><CheckCircle2 size={15}/> Startup portfolio</span><span><CheckCircle2 size={15}/> Mentor network</span></div></div><div className="public-preview"><div className="preview-top"><div><span className="preview-dot"/> INCUBATOR OVERVIEW</div><span className="preview-period">This year⌄</span></div><div className="preview-title">Your ecosystem at a glance</div><div className="preview-stats"><div><small>Active programs</small><strong>00</strong><span>Across key domains</span></div><div><small>Startup applications</small><strong>00</strong><span>From emerging founders</span></div><div><small>Portfolio startups</small><strong>00</strong><span>Selected for support</span></div></div><div className="preview-chart"><div className="preview-chart-head"><strong>Application activity</strong><small>Last 6 months</small></div><div className="preview-bars"><i style={{height:'38%'}}/><i style={{height:'52%'}}/><i style={{height:'44%'}}/><i style={{height:'70%'}}/><i style={{height:'61%'}}/><i style={{height:'90%'}}/><i style={{height:'76%'}}/></div><div className="preview-months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span></div></div><div className="preview-bottom"><span><b/> Programs moving forward</span><span>Live workspace preview</span></div></div><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/></section>
    <section className="public-metrics" id="impact"><div><strong>One workspace</strong><span>For the complete incubation journey</span></div><div><strong>Connected ecosystem</strong><span>Founders, mentors and investors</span></div><div><strong>Clear progress</strong><span>Track outcomes and startup growth</span></div></section>
    <section className="public-features" id="platform"><div className="public-section-heading"><span className="public-eyebrow">BUILT FOR INCUBATORS</span><h2>Everything your incubator needs, in one place.</h2><p>Manage daily operations and support startups through every stage.</p></div><div className="public-feature-grid"><article><span className="feature-icon violet"><Rocket size={21}/></span><h3>Programs & cohorts</h3><p>Create programs, publish opportunities and manage each cohort from one workspace.</p></article><article><span className="feature-icon blue"><ClipboardList size={21}/></span><h3>Application management</h3><p>Review applications, evaluate founders and manage startup selection.</p></article><article><span className="feature-icon green"><Users size={21}/></span><h3>Startup support</h3><p>Organise onboarding, mentor connections, sessions and startup progress.</p></article><article><span className="feature-icon orange"><ChartNoAxesCombined size={21}/></span><h3>Insights & outcomes</h3><p>Track funding, traction, program performance and portfolio outcomes.</p></article></div></section>
    <section className="public-ecosystem" id="ecosystem"><div><span className="public-eyebrow">GROW TOGETHER</span><h2>Bring your startup ecosystem together.</h2><p>Build stronger connections between founders, mentors, investors and ecosystem partners with a shared incubator workspace.</p><button className="btn primary" onClick={onRegister}>Register your incubator <ArrowUpRight size={15}/></button></div><div className="ecosystem-pills"><span><Rocket/> Startups</span><span><GraduationCap/> Mentors</span><span><Wallet/> Investors</span><span><Handshake/> Partners</span><span><CalendarDays/> Sessions</span></div></section>
@@ -144,23 +139,10 @@ function ModulePage({active,title,onNotify,onCreate}){
  settings:'Manage incubator workspace preferences.'
  };
  const datasets={
- schemes:[
-  {name:'NIDHI PRAYAS',category:'Prototype and proof of concept',detail:'Early-stage innovation support',date:'Scheme information',status:'Available',initials:'NP',color:'blue'},
-  {name:'NIDHI EIR',category:'Entrepreneur in Residence',detail:'Founder and idea development support',date:'Scheme information',status:'Available',initials:'NE',color:'green'},
-  {name:'MeitY TIDE 2.0',category:'Technology startup support',detail:'Digital technology innovation',date:'Scheme information',status:'Available',initials:'MT',color:'purple'},
-  {name:'Startup India Seed Fund',category:'Seed funding support',detail:'For eligible early-stage startups',date:'Scheme information',status:'Available',initials:'SI',color:'peach'}
- ],
- programs:[
-  {name:'Startup Launchpad 2026',category:'General innovation',detail:'Cohort 04 · 18 startups',date:'Applications open',status:'Published',initials:'SL',color:'blue'},
-  {name:'Rural Innovation Cohort',category:'AgriTech',detail:'Cohort 02 · 08 startups',date:'Applications open',status:'Published',initials:'RI',color:'green'},
-  {name:'DeepTech Catalyst',category:'DeepTech',detail:'Cohort 01 · 06 startups',date:'Dec 30, 2026',status:'Draft',initials:'DC',color:'purple'}
- ],
- applications:initialApplications.map(a=>({...a,detail:a.program})),
- mentors:[
-  {name:'Dr. Ananya Rao',category:'Product strategy',detail:'3 startup assignments',date:'Last session: Dec 18',status:'Active',initials:'AR',color:'purple'},
-  {name:'Raghav Menon',category:'Fundraising',detail:'2 startup assignments',date:'Last session: Dec 16',status:'Active',initials:'RM',color:'blue'},
-  {name:'Meera Kulkarni',category:'Go-to-market',detail:'Not allocated',date:'Joined Dec 12',status:'Available',initials:'MK',color:'green'}
- ]
+ schemes:[],
+ programs:[],
+ applications:[],
+ mentors:[]
  };
  if(active==='programs') return <ProgramsPage onNotify={onNotify} onCreate={onCreate}/>;
  if(active==='applications') return <CohortApplicationPage onNotify={onNotify}/>;
@@ -318,11 +300,18 @@ function ProfilePanel({onNotify}){
    })
    .then(profile=>{
     if(!profile||!formRef.current) return;
-    Object.entries(profile).forEach(([key,value])=>{
-     const fieldName=key.replace(/_([a-z])/g,(_,letter)=>letter.toUpperCase());
-     const field=formRef.current.elements.namedItem(fieldName);
-     if(field&&field.type!=='file'&&value!=null) field.value=value;
-    });
+    const form=formRef.current;
+    const set=(name,value)=>{const field=form.elements.namedItem(name);if(field&&value!=null)field.value=value;};
+    set('incubatorName',profile.incubator_name);
+    set('organisationName',profile.organization_name);
+    const association=(profile.association||'').split(' | ');
+    set('associationName',association[0]);set('accreditationDetails',association[1]);
+    set('incubatorType',profile.incubator_type);
+    const address=(profile.address||'').split(' | ');
+    set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);
+    set('website',profile.website);set('linkedin',profile.linkedin_url);set('mission',profile.mission);
+    const vision=(profile.vision||'').split(' | ');set('vision',vision[0]);set('purpose',vision[1]);
+    const domains=(profile.domains||'').split(' | ');set('domain',domains[0]);set('programList',domains[1]);set('servicesList',domains[2]);
    })
    .catch(error=>onNotify(error.message));
  },[]);
