@@ -225,7 +225,7 @@ function ModulePage({active,title,onNotify,onCreate,profileSection='basic',progr
 function CohortApplicationPage({onNotify,initialTab='applications'}){
  const [tab,setTab]=useState(initialTab);
  useEffect(()=>setTab(initialTab),[initialTab]);
- const [cohorts,setCohorts]=useState([]),[cohortForm,setCohorts]=useState({name:'',duration:'',vision:'',mission:''}),[selected,setSelected]=useState([]),[stageByName,setStageByName]=useState({}),[search,setSearch]=useState(''),[editing,setEditing]=useState(''),[profileNotes,setProfileNotes]=useState({});
+ const [cohorts,setCohorts]=useState([]),[cohortForm,setCohortForm]=useState({name:'',duration:'',vision:'',mission:''}),[selected,setSelected]=useState([]),[stageByName,setStageByName]=useState({}),[search,setSearch]=useState(''),[editing,setEditing]=useState(''),[profileNotes,setProfileNotes]=useState({});
  const stages=['Documentation','MOU Signing','Setup Process','Setup Checklist','Completed'],apps=initialApplications,selectedApps=apps.filter(a=>selected.includes(a.name)),stageOf=name=>stageByName[name]??0;
  const Empty=({title,detail})=><div className="cohort-empty"><FolderKanban size={24}/><strong>{title}</strong><p>{detail}</p></div>;
  const createCohort=e=>{e.preventDefault();setCohorts(old=>[...old,{...cohortForm,id:'cohort-'+Date.now()}]);setCohortForm({name:'',duration:'',vision:'',mission:''});onNotify('Cohort created in this frontend session.');setTab('selected')};
