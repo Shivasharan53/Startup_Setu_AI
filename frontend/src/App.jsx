@@ -161,7 +161,7 @@ function PublicHome({onLogin,onRegister,onDemo}){
        <div className="public-hero-copy">
         <span className="public-eyebrow"><i/> THE INCUBATOR MANAGEMENT PLATFORM</span>
         <h1 className="public-hero-headline">Turn startup potential into real-world impact.</h1>
-        <p>One connected workspace to manage incubation programs, discover promising founders, and support startups as they grow.</p>
+        <p>One connected workspace to manage incubation programs, discover promising founders, support startups, and grow your innovation ecosystem.</p>
         <div className="public-trust">
          <span><CheckCircle2 size={15}/> Programs & cohorts</span>
          <span><CheckCircle2 size={15}/> Startup portfolio</span>
