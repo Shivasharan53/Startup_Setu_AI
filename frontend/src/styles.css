@@ -640,3 +640,38 @@ a:focus-visible {
   .top-navigation .top-nav-items{gap:8px}
   .top-navigation .top-nav-item{min-height:40px;padding:0 12px;border-radius:9px}
 }
+
+
+/* Stronger visible separation between each top navigation button */
+.app-shell .top-navigation{
+  gap:16px !important;
+  padding-left:26px !important;
+  padding-right:26px !important;
+}
+.app-shell .top-navigation .top-nav-group{
+  width:100%;
+  min-width:0;
+}
+.app-shell .top-navigation .top-nav-items{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:14px !important;
+}
+.app-shell .top-navigation .top-nav-item{
+  margin:0 !important;
+  padding-left:18px !important;
+  padding-right:18px !important;
+  min-height:46px;
+  border-radius:11px;
+}
+@media(max-width:1050px){
+  .app-shell .top-navigation .top-nav-group{width:max-content;flex:0 0 auto}
+  .app-shell .top-navigation .top-nav-items{flex-wrap:nowrap;gap:12px !important}
+}
+@media(max-width:650px){
+  .app-shell .top-navigation{padding-left:14px !important;padding-right:14px !important}
+  .app-shell .top-navigation .top-nav-items{gap:10px !important}
+  .app-shell .top-navigation .top-nav-item{padding-left:13px !important;padding-right:13px !important;min-height:42px}
+}
