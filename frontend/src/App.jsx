@@ -40,6 +40,9 @@ export default function App(){
  const [globalQuery,setGlobalQuery]=useState('');
  const [showGlobalSearch,setShowGlobalSearch]=useState(false);
  const [profileSection,setProfileSection]=useState('basic');
+ const [programSection,setProgramSection]=useState('highlights');
+ const [cohortSection,setCohortSection]=useState('applications');
+ const [portfolioSection,setPortfolioSection]=useState('overview');
  const [apps,setApps]=useState(initialApplications);
  const [toast,setToast]=useState('');
  const [modal,setModal]=useState(false);
@@ -59,7 +62,7 @@ export default function App(){
   {id:'overview',label:'Active Programs',section:null,icon:Rocket,keywords:'dashboard active programs running cohorts'},
   {id:'overview',label:'Things to take care of',section:null,icon:CircleAlert,keywords:'dashboard tasks pending attention'},
   {id:'overview',label:'Quick Actions',section:null,icon:Target,keywords:'dashboard quick actions new program add mentor schedule session funding'},
-  {id:'startups',label:'Program Details',section:null,icon:Rocket,keywords:'portfolio program details startup profile'},
+  {id:'startups',label:'Program Details',section:'program-details',icon:Rocket,keywords:'portfolio program details startup profile'},
   {id:'startups',label:'Startup Profile',section:null,icon:Building2,keywords:'portfolio startup profile founder details'},
   {id:'startups',label:'Business Growth',section:null,icon:TrendingUp,keywords:'portfolio revenue growth traction'},
   {id:'startups',label:'Industry Connect & Market Connect',section:null,icon:Handshake,keywords:'portfolio industry market connections'},
@@ -69,14 +72,14 @@ export default function App(){
   {id:'programs',label:'Program Impact',section:null,icon:ChartNoAxesCombined,keywords:'program impact participation outcomes'},
   {id:'programs',label:'Past Cohorts',section:null,icon:Users,keywords:'programs past cohorts batches'},
   {id:'programs',label:'Past Startup Feedback',section:null,icon:MessageSquareQuote,keywords:'program feedback startup reviews'},
-  {id:'programs',label:'Program Details',section:null,icon:Layers,keywords:'program details activities eligibility funding deliverables'},
-  {id:'applications',label:'Applications',section:null,icon:ClipboardList,keywords:'cohort application startup applications review'},
-  {id:'applications',label:'Create Cohort',section:null,icon:Plus,keywords:'cohort create new cohort'},
-  {id:'applications',label:'Selected Startups',section:null,icon:Users,keywords:'cohort selected startups'},
-  {id:'applications',label:'Onboarding',section:null,icon:Layers,keywords:'cohort onboarding guidelines documents'}
+  {id:'programs',label:'Program Details',section:'details',icon:Layers,keywords:'program details activities eligibility funding deliverables'},
+  {id:'applications',label:'Applications',section:'applications',icon:ClipboardList,keywords:'cohort application startup applications review'},
+  {id:'applications',label:'Create Cohort',section:'create',icon:Plus,keywords:'cohort create new cohort'},
+  {id:'applications',label:'Selected Startups',section:'selected',icon:Users,keywords:'cohort selected startups'},
+  {id:'applications',label:'Onboarding',section:'onboarding',icon:Layers,keywords:'cohort onboarding guidelines documents'}
  ];
  const searchablePages=useMemo(()=>{const term=globalQuery.trim().toLowerCase();if(!term)return [];return searchIndex.filter(item=>[item.label,...item.keywords.split(' '),item.id].some(word=>word.toLowerCase().startsWith(term)));},[globalQuery]);
- const openSearchResult=item=>{setActive(item.id);if(item.section)setProfileSection(item.section);setGlobalQuery('');setShowGlobalSearch(false);};
+ const openSearchResult=item=>{setActive(item.id);if(item.id==='profile')setProfileSection(item.section||'basic');if(item.id==='programs')setProgramSection(item.section||'highlights');if(item.id==='applications')setCohortSection(item.section||'applications');if(item.id==='startups')setPortfolioSection(item.section||'overview');setGlobalQuery('');setShowGlobalSearch(false);};
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600)};
  const setStatus=(name,status)=>{setApps(old=>old.map(a=>a.name===name?{...a,status}:a));notify(`${name} moved to ${status}`)};
  if (demoMode) return <DemoWorkspace onExit={()=>setDemoMode(false)}/>;
@@ -84,7 +87,7 @@ export default function App(){
   <main className="main-area">
    <header className="topbar"><div className="topbar-left"><div className="top-brand"><div className="brand-mark"><Building2 size={18}/></div><strong>Startup <span>SetuAI</span></strong></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setShowGlobalSearch(false);}}}><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");e.currentTarget.blur();}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.slice(0,5).map(item=>{const Icon=item.icon;return <button key={item.id+'-'+item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open</small></button>}):<p>No match</p>}</div>}</div><div className="popover-wrap"><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap"><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{localStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
    <nav className="top-navigation" aria-label="Incubator navigation">{navGroups.map(group=><div className="top-nav-group" key={group.label}><span className="top-nav-label">{group.label}</span><div className="top-nav-items">{group.items.map(item=>{const Icon=item.icon;return <button key={item.id} className={`top-nav-item ${active===item.id?'active':''}`} onClick={()=>setActive(item.id)}><Icon size={15}/><span>{item.label}</span>{item.count&&<small>{item.count}</small>}</button>})}</div></div>)}</nav>
-   {active==='account'?<AccountSettings onNotify={notify}/>:active==='overview'?<Dashboard filtered={filtered} apps={apps} setStatus={setStatus} setActive={setActive} notify={notify} openModal={()=>setModal(true)}/>:<ModulePage active={active} title={current?.label||'Dashboard'} onNotify={notify} onCreate={()=>setModal(true)} profileSection={profileSection}/>}
+   {active==='account'?<AccountSettings onNotify={notify}/>:active==='overview'?<Dashboard filtered={filtered} apps={apps} setStatus={setStatus} setActive={setActive} notify={notify} openModal={()=>setModal(true)}/>:<ModulePage active={active} title={current?.label||'Dashboard'} onNotify={notify} onCreate={()=>setModal(true)} profileSection={profileSection} programSection={programSection} cohortSection={cohortSection} portfolioSection={portfolioSection}/>}
   </main>
   {modal&&<ProgramModal onClose={()=>setModal(false)} onCreate={()=>{setModal(false);notify('Program draft created in this preview.')}}/>}
   {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
@@ -180,7 +183,7 @@ function Program({name,cohort,progress,color,end}){return <div className="progra
 function Task({title,detail,action,onClick,tone}){return <div className="task-row"><i className={tone}><CircleAlert size={16}/></i><div><strong>{title}</strong><small>{detail}</small></div><button onClick={onClick}>{action} <ArrowUpRight size={13}/></button></div>}
 function Quick({icon:Icon,title,onClick}){return <button className="quick-action" onClick={onClick}><Icon size={19}/><strong>{title}</strong><ArrowUpRight size={14}/></button>}
 
-function ModulePage({active,title,onNotify,onCreate,profileSection='basic'}){
+function ModulePage({active,title,onNotify,onCreate,profileSection='basic',programSection='highlights',cohortSection='applications',portfolioSection='overview'}){
  const [tab,setTab]=useState('All');const [search,setSearch]=useState('');
  const descriptions={
  pitch:'Share your startup idea and submit a pitch for incubation support.',
@@ -204,14 +207,14 @@ function ModulePage({active,title,onNotify,onCreate,profileSection='basic'}){
  applications:[],
  mentors:[]
  };
- if(active==='programs') return <ProgramsPage onNotify={onNotify} onCreate={onCreate}/>;
- if(active==='applications') return <CohortApplicationPage onNotify={onNotify}/>;
+ if(active==='programs') return <ProgramsPage onNotify={onNotify} onCreate={onCreate} initialSection={programSection}/>;
+ if(active==='applications') return <CohortApplicationPage onNotify={onNotify} initialTab={cohortSection}/>;
  const rows=datasets[active]||[];
  const tabs=['All',...(active==='programs'?['Published','Draft']:active==='applications'?['New','In review','Shortlisted']:active==='mentors'?['Active','Available']:[])];
  const visible=rows.filter(r=>`${r.name} ${r.category}`.toLowerCase().includes(search.toLowerCase())&&(tab==='All'||r.status===tab));
  const profile=active==='profile';
  if(active==='pitch') return <PitchToUs onNotify={onNotify}/>;
- if(active==='startups') return <PortfolioPage/>;
+ if(active==='startups') return <PortfolioPage initialSection={portfolioSection}/>;
  return <div className="page-content module-page"><section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>{title}</h1><p>{descriptions[active]||descriptions.settings}</p></div>{['programs','mentors'].includes(active)&&<button className="btn primary" onClick={onCreate}><Plus size={16}/>{active==='programs'?'Create program':'Add mentor'}</button>}</section>
  {profile?<ProfilePanel onNotify={onNotify} initialSection={profileSection}/>:<div className="panel module-list"><div className="module-toolbar"><div className="tabs">{tabs.map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t}</button>)}</div><label className="search-box module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={'Search '+title.toLowerCase()+'...'}/></label></div>{rows.length?<div className="table-scroll"><table><thead><tr><th>NAME</th><th>DETAILS</th><th>ACTIVITY</th><th>STATUS</th><th/></tr></thead><tbody>{visible.map(r=><tr key={r.name}><td><div className="startup-cell"><div className={'startup-logo '+r.color}>{r.initials}</div><div><strong>{r.name}</strong><small>{r.category}</small></div></div></td><td>{r.detail}</td><td>{r.date}</td><td><span className={'status '+slug(r.status)}>{r.status}</span></td><td><button className="icon-btn small" onClick={()=>onNotify('Opening '+r.name+'.')}><Eye size={16}/></button></td></tr>)}</tbody></table>{!visible.length&&<div className="empty-state">No matching records.</div>}</div>:<div className="empty-module"><div className="empty-icon"><FolderKanban size={25}/></div><h3>Your {title.toLowerCase()} will appear here</h3><p>Start adding records to manage this part of your incubator journey.</p><button className="btn primary" onClick={onCreate}><Plus size={16}/> Get started</button></div>}</div>}
  </div>
@@ -219,8 +222,10 @@ function ModulePage({active,title,onNotify,onCreate,profileSection='basic'}){
 
 
 
-function CohortApplicationPage({onNotify}){
- const [tab,setTab]=useState('applications'),[cohorts,setCohorts]=useState([]),[cohortForm,setCohortForm]=useState({name:'',duration:'',vision:'',mission:''}),[selected,setSelected]=useState([]),[stageByName,setStageByName]=useState({}),[search,setSearch]=useState(''),[editing,setEditing]=useState(''),[profileNotes,setProfileNotes]=useState({});
+function CohortApplicationPage({onNotify,initialTab='applications'}){
+ const [tab,setTab]=useState(initialTab);
+ useEffect(()=>setTab(initialTab),[initialTab]);
+ const [cohorts,setCohorts]=useState([]),[cohorts,setCohorts]=useState([]),[cohortForm,setCohortForm]=useState({name:'',duration:'',vision:'',mission:''}),[selected,setSelected]=useState([]),[stageByName,setStageByName]=useState({}),[search,setSearch]=useState(''),[editing,setEditing]=useState(''),[profileNotes,setProfileNotes]=useState({});
  const stages=['Documentation','MOU Signing','Setup Process','Setup Checklist','Completed'],apps=initialApplications,selectedApps=apps.filter(a=>selected.includes(a.name)),stageOf=name=>stageByName[name]??0;
  const Empty=({title,detail})=><div className="cohort-empty"><FolderKanban size={24}/><strong>{title}</strong><p>{detail}</p></div>;
  const createCohort=e=>{e.preventDefault();setCohorts(old=>[...old,{...cohortForm,id:'cohort-'+Date.now()}]);setCohortForm({name:'',duration:'',vision:'',mission:''});onNotify('Cohort created in this frontend session.');setTab('selected')};
@@ -235,8 +240,9 @@ function CohortApplicationPage({onNotify}){
 }
 
 
-function ProgramsPage({onNotify,onCreate}){
- const [section,setSection]=useState('highlights');
+function ProgramsPage({onNotify,onCreate,initialSection='highlights'}){
+ const [section,setSection]=useState(initialSection);
+ useEffect(()=>setSection(initialSection),[initialSection]);
  const [selectedProgram,setSelectedProgram]=useState('');
  const [feedbackTab,setFeedbackTab]=useState('All feedback');
  const Empty=({title,detail})=><div className="program-empty"><FolderKanban size={24}/><strong>{title}</strong><p>{detail}</p></div>;
