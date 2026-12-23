@@ -822,12 +822,14 @@ a:focus-visible {
 .brand-logo-image{display:block;object-fit:contain;object-position:left center}.public-logo-image{width:170px;height:52px}.footer-logo-image{width:145px;height:44px}.auth-logo-image{width:170px;height:52px}.auth-mobile-logo-image{width:160px;height:49px}
 
 
-/* PRAGYAN AI logo reveal: no white card, logo wipes in from left */
-.intro-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:rgba(8,18,36,.10);backdrop-filter:blur(1px);pointer-events:none;animation:introOverlayIn .18s ease both}
-.intro-content{position:relative;z-index:2;display:block;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;animation:introLogoSettle 1.15s cubic-bezier(.2,.7,.2,1) both}
-.intro-content img{display:block;width:min(72vw,390px);height:auto;max-height:132px;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(12,24,48,.14));transform-origin:left center;animation:pragyanLeftReveal 1.15s cubic-bezier(.2,.7,.2,1) both}
+/* Split logo motion: PRAGYAN AI enters from the left, tagline from the right */
+.intro-splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:rgba(8,18,36,.10);backdrop-filter:blur(1.5px);pointer-events:none;animation:introOverlayIn .18s ease both}
+.intro-content.intro-split-logo{position:relative;display:block;width:min(72vw,390px);aspect-ratio:961/294;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.intro-split-logo img{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:fill;filter:drop-shadow(0 5px 10px rgba(12,24,48,.12))}
+.intro-split-logo .intro-logo-top{clip-path:inset(0 0 37% 0);animation:logoTopFromLeft 1.15s cubic-bezier(.2,.7,.2,1) both}
+.intro-split-logo .intro-logo-tagline{clip-path:inset(63% 0 0 0);animation:logoTagFromRight 1.15s cubic-bezier(.2,.7,.2,1) both}
 .intro-content p,.intro-line,.intro-orbit,.intro-loading{display:none}
 @keyframes introOverlayIn{from{opacity:0}to{opacity:1}}
-@keyframes introLogoSettle{0%{opacity:0}18%{opacity:1}100%{opacity:1}}
-@keyframes pragyanLeftReveal{0%{clip-path:inset(0 100% 0 0);transform:translateX(-24px) scale(.96);opacity:.4}65%{clip-path:inset(0 0 0 0);transform:translateX(0) scale(1);opacity:1}100%{clip-path:inset(0 0 0 0);transform:translateX(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){.intro-splash,.intro-content,.intro-content img{animation:none}.intro-content img{clip-path:none;opacity:1}}
+@keyframes logoTopFromLeft{0%{transform:translateX(-105%);opacity:.25}68%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
+@keyframes logoTagFromRight{0%{transform:translateX(105%);opacity:.25}68%{transform:translateX(0);opacity:1}100%{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.intro-splash,.intro-split-logo img{animation:none;transform:none;opacity:1}}
