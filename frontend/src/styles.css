@@ -970,3 +970,53 @@ a:focus-visible {
   .public-home main#home > .public-hero { gap: 24px !important; }
   .public-home main#home > .public-hero > .public-hero-copy > h1.public-hero-headline { white-space: normal !important; }
 }
+
+
+/* Startup SetuAI homepage: real-world innovation workspace atmosphere */
+.public-home main#home > .public-hero{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 82% 12%, rgba(103,126,222,.16), transparent 34%),
+    radial-gradient(ellipse at 12% 88%, rgba(119,91,201,.10), transparent 32%),
+    linear-gradient(135deg,#f7f9ff 0%,#eef3ff 48%,#f8faff 100%);
+  border:1px solid rgba(112,135,196,.13);
+  border-radius:28px;
+  box-shadow:0 22px 65px rgba(47,69,124,.08);
+}
+.public-home main#home > .public-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.38;
+  background-image:
+    linear-gradient(rgba(92,116,177,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(92,116,177,.075) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(115deg,transparent 5%,#000 48%,#000 90%);
+}
+.public-home main#home > .public-hero::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:min(52vw,650px);
+  aspect-ratio:1;
+  right:-12%;
+  top:-34%;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(109,132,218,.13) 0%,rgba(109,132,218,.055) 42%,transparent 70%);
+  pointer-events:none;
+}
+.public-home main#home > .public-hero > .public-hero-copy,
+.public-home main#home > .public-hero > .public-preview{
+  position:relative;
+  z-index:1;
+}
+.public-home main#home > .public-hero .hero-orb{display:none!important}
+@media(max-width:650px){
+  .public-home main#home > .public-hero{border-radius:18px}
+  .public-home main#home > .public-hero::before{background-size:30px 30px}
+}
