@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.auth import router as auth_router
@@ -10,6 +11,18 @@ app = FastAPI(
     title="Startup_SetuAI API",
     description="Backend API for the Startup_SetuAI Incubator Platform",
     version="1.0.0",
+)
+
+# Allow the local Vite development server to call the FastAPI backend.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
