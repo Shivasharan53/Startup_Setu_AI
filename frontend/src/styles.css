@@ -1103,3 +1103,51 @@ a:focus-visible {
 .public-campus-visual .campus-float-two{bottom:72px}
 @media(max-width:950px){.public-campus-visual{max-width:650px;height:360px;min-height:360px}}
 @media(max-width:650px){.public-campus-visual{height:280px;min-height:280px;border-radius:22px}.public-campus-visual .campus-float-one{top:12px;left:12px}.public-campus-visual .campus-float-two{right:12px;bottom:56px}.public-campus-visual:after{bottom:12px;font-size:10px}}
+
+
+/* Homepage hero layout refinement */
+.public-home main#home>.public-hero{
+ max-width:1440px;
+ min-height:590px;
+ grid-template-columns:minmax(0,.88fr) minmax(540px,1.12fr);
+ gap:42px;
+ padding:58px 42px 62px;
+}
+.public-home .public-hero-copy{max-width:650px}
+.public-home .public-hero-headline{
+ max-width:680px;
+ font-size:clamp(43px,4.7vw,64px);
+ line-height:1.08;
+ letter-spacing:-2px;
+}
+.public-home .public-hero-copy>p{
+ max-width:590px;
+ font-size:15px;
+ line-height:1.75;
+ color:#66758c;
+}
+.public-home .public-campus-visual{
+ width:100%;
+ max-width:none;
+ height:470px;
+ min-height:470px;
+ justify-self:stretch;
+ align-self:center;
+ border-radius:26px;
+}
+.public-home .public-overview{max-width:1440px}
+@media(max-width:1050px){
+ .public-home main#home>.public-hero{
+  grid-template-columns:minmax(0,1fr);
+  gap:34px;
+  padding:48px 28px 56px;
+ }
+ .public-home .public-hero-copy{max-width:780px}
+ .public-home .public-campus-visual{max-width:820px;height:410px;min-height:410px}
+}
+@media(max-width:650px){
+ .public-home main#home>.public-hero{padding:40px 18px 46px;gap:25px}
+ .public-home .public-hero-headline{font-size:37px;letter-spacing:-1.4px}
+ .public-home .public-hero-copy>p{font-size:13px;line-height:1.7}
+ .public-home .public-campus-visual{height:290px;min-height:290px;border-radius:20px}
+}
