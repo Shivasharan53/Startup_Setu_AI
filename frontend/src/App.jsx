@@ -39,6 +39,7 @@ export default function App(){
  const [view,setView]=useState('public');
  const [globalQuery,setGlobalQuery]=useState('');
  const [showGlobalSearch,setShowGlobalSearch]=useState(false);
+ const [profileSection,setProfileSection]=useState('basic');
  const [apps,setApps]=useState(initialApplications);
  const [toast,setToast]=useState('');
  const [modal,setModal]=useState(false);
@@ -48,8 +49,34 @@ export default function App(){
  const current=navGroups.flatMap(g=>g.items).find(i=>i.id===active);
  useEffect(()=>{const token=localStorage.getItem('access_token');if(!token){setAuthenticated(false);return;}fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${token}`}}).then(r=>{if(!r.ok)throw Error('Session expired');return r.json();}).then(()=>setAuthenticated(true)).catch(()=>{localStorage.removeItem('access_token');setAuthenticated(false);});},[]);
  const filtered=apps;
- const searchablePages=useMemo(()=>navGroups.flatMap(g=>g.items).filter(item=>item.label.toLowerCase().includes(globalQuery.trim().toLowerCase())||item.id.toLowerCase().includes(globalQuery.trim().toLowerCase())),[globalQuery]);
- const openSearchResult=item=>{setActive(item.id);setGlobalQuery('');setShowGlobalSearch(false);};
+ const searchIndex=[
+  ...navGroups.flatMap(g=>g.items.map(item=>({...item,section:null,keywords:item.label}))),
+  {id:'profile',label:'Basic Information',section:'basic',icon:Building2,keywords:'basic info incubator name organisation association accreditation office website address google maps social media linkedin'},
+  {id:'profile',label:'Team & Leadership',section:'team',icon:Users,keywords:'team leadership ceo director manager head incubator managing team'},
+  {id:'profile',label:'Board of Advisors',section:'board',icon:GraduationCap,keywords:'board advisors chairperson industry expert academic advisor'},
+  {id:'profile',label:'Profiles in Detail',section:'details',icon:IdCard,keywords:'profile details mission vision purpose domain focus areas programs services contact support'},
+  {id:'overview',label:'Program Performance',section:null,icon:ChartNoAxesCombined,keywords:'dashboard program performance applications activity'},
+  {id:'overview',label:'Active Programs',section:null,icon:Rocket,keywords:'dashboard active programs running cohorts'},
+  {id:'overview',label:'Things to take care of',section:null,icon:CircleAlert,keywords:'dashboard tasks pending attention'},
+  {id:'overview',label:'Quick Actions',section:null,icon:Target,keywords:'dashboard quick actions new program add mentor schedule session funding'},
+  {id:'startups',label:'Program Details',section:null,icon:Rocket,keywords:'portfolio program details startup profile'},
+  {id:'startups',label:'Startup Profile',section:null,icon:Building2,keywords:'portfolio startup profile founder details'},
+  {id:'startups',label:'Business Growth',section:null,icon:TrendingUp,keywords:'portfolio revenue growth traction'},
+  {id:'startups',label:'Industry Connect & Market Connect',section:null,icon:Handshake,keywords:'portfolio industry market connections'},
+  {id:'startups',label:'Success Portfolio',section:null,icon:TrendingUp,keywords:'portfolio success funding achievements investor'},
+  {id:'startups',label:'Exit Portfolio',section:null,icon:ArrowUpRight,keywords:'portfolio exit acquisition'},
+  {id:'programs',label:'Program Highlights',section:null,icon:Target,keywords:'programs highlights overview'},
+  {id:'programs',label:'Program Impact',section:null,icon:ChartNoAxesCombined,keywords:'program impact participation outcomes'},
+  {id:'programs',label:'Past Cohorts',section:null,icon:Users,keywords:'programs past cohorts batches'},
+  {id:'programs',label:'Past Startup Feedback',section:null,icon:MessageSquareQuote,keywords:'program feedback startup reviews'},
+  {id:'programs',label:'Program Details',section:null,icon:Layers,keywords:'program details activities eligibility funding deliverables'},
+  {id:'applications',label:'Applications',section:null,icon:ClipboardList,keywords:'cohort application startup applications review'},
+  {id:'applications',label:'Create Cohort',section:null,icon:Plus,keywords:'cohort create new cohort'},
+  {id:'applications',label:'Selected Startups',section:null,icon:Users,keywords:'cohort selected startups'},
+  {id:'applications',label:'Onboarding',section:null,icon:Layers,keywords:'cohort onboarding guidelines documents'}
+ ];
+ const searchablePages=useMemo(()=>{const term=globalQuery.trim().toLowerCase();if(!term)return [];return searchIndex.filter(item=>(item.label+' '+item.keywords+' '+item.id).toLowerCase().includes(term));},[globalQuery]);
+ const openSearchResult=item=>{setActive(item.id);if(item.section)setProfileSection(item.section);setGlobalQuery('');setShowGlobalSearch(false);};
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600)};
  const setStatus=(name,status)=>{setApps(old=>old.map(a=>a.name===name?{...a,status}:a));notify(`${name} moved to ${status}`)};
  if (demoMode) return <DemoWorkspace onExit={()=>setDemoMode(false)}/>;
@@ -57,7 +84,7 @@ export default function App(){
   <main className="main-area">
    <header className="topbar"><div className="topbar-left"><div className="top-brand"><div className="brand-mark"><Building2 size={18}/></div><strong>Startup <span>SetuAI</span></strong></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap"><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open page</small></button>}):<p>No matching pages found.</p>}</div>}</div><div className="popover-wrap"><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap"><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{localStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
    <nav className="top-navigation" aria-label="Incubator navigation">{navGroups.map(group=><div className="top-nav-group" key={group.label}><span className="top-nav-label">{group.label}</span><div className="top-nav-items">{group.items.map(item=>{const Icon=item.icon;return <button key={item.id} className={`top-nav-item ${active===item.id?'active':''}`} onClick={()=>setActive(item.id)}><Icon size={15}/><span>{item.label}</span>{item.count&&<small>{item.count}</small>}</button>})}</div></div>)}</nav>
-   {active==='account'?<AccountSettings onNotify={notify}/>:active==='overview'?<Dashboard filtered={filtered} apps={apps} setStatus={setStatus} setActive={setActive} notify={notify} openModal={()=>setModal(true)}/>:<ModulePage active={active} title={current?.label||'Dashboard'} onNotify={notify} onCreate={()=>setModal(true)}/>}
+   {active==='account'?<AccountSettings onNotify={notify}/>:active==='overview'?<Dashboard filtered={filtered} apps={apps} setStatus={setStatus} setActive={setActive} notify={notify} openModal={()=>setModal(true)}/>:<ModulePage active={active} title={current?.label||'Dashboard'} onNotify={notify} onCreate={()=>setModal(true)} profileSection={profileSection}/>}
   </main>
   {modal&&<ProgramModal onClose={()=>setModal(false)} onCreate={()=>{setModal(false);notify('Program draft created in this preview.')}}/>}
   {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
@@ -153,7 +180,7 @@ function Program({name,cohort,progress,color,end}){return <div className="progra
 function Task({title,detail,action,onClick,tone}){return <div className="task-row"><i className={tone}><CircleAlert size={16}/></i><div><strong>{title}</strong><small>{detail}</small></div><button onClick={onClick}>{action} <ArrowUpRight size={13}/></button></div>}
 function Quick({icon:Icon,title,onClick}){return <button className="quick-action" onClick={onClick}><Icon size={19}/><strong>{title}</strong><ArrowUpRight size={14}/></button>}
 
-function ModulePage({active,title,onNotify,onCreate}){
+function ModulePage({active,title,onNotify,onCreate,profileSection='basic'}){
  const [tab,setTab]=useState('All');const [search,setSearch]=useState('');
  const descriptions={
  pitch:'Share your startup idea and submit a pitch for incubation support.',
@@ -186,7 +213,7 @@ function ModulePage({active,title,onNotify,onCreate}){
  if(active==='pitch') return <PitchToUs onNotify={onNotify}/>;
  if(active==='startups') return <PortfolioPage/>;
  return <div className="page-content module-page"><section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>{title}</h1><p>{descriptions[active]||descriptions.settings}</p></div>{['programs','mentors'].includes(active)&&<button className="btn primary" onClick={onCreate}><Plus size={16}/>{active==='programs'?'Create program':'Add mentor'}</button>}</section>
- {profile?<ProfilePanel onNotify={onNotify}/>:<div className="panel module-list"><div className="module-toolbar"><div className="tabs">{tabs.map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t}</button>)}</div><label className="search-box module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={'Search '+title.toLowerCase()+'...'}/></label></div>{rows.length?<div className="table-scroll"><table><thead><tr><th>NAME</th><th>DETAILS</th><th>ACTIVITY</th><th>STATUS</th><th/></tr></thead><tbody>{visible.map(r=><tr key={r.name}><td><div className="startup-cell"><div className={'startup-logo '+r.color}>{r.initials}</div><div><strong>{r.name}</strong><small>{r.category}</small></div></div></td><td>{r.detail}</td><td>{r.date}</td><td><span className={'status '+slug(r.status)}>{r.status}</span></td><td><button className="icon-btn small" onClick={()=>onNotify('Opening '+r.name+'.')}><Eye size={16}/></button></td></tr>)}</tbody></table>{!visible.length&&<div className="empty-state">No matching records.</div>}</div>:<div className="empty-module"><div className="empty-icon"><FolderKanban size={25}/></div><h3>Your {title.toLowerCase()} will appear here</h3><p>Start adding records to manage this part of your incubator journey.</p><button className="btn primary" onClick={onCreate}><Plus size={16}/> Get started</button></div>}</div>}
+ {profile?<ProfilePanel onNotify={onNotify} initialSection={profileSection}/>:<div className="panel module-list"><div className="module-toolbar"><div className="tabs">{tabs.map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t}</button>)}</div><label className="search-box module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={'Search '+title.toLowerCase()+'...'}/></label></div>{rows.length?<div className="table-scroll"><table><thead><tr><th>NAME</th><th>DETAILS</th><th>ACTIVITY</th><th>STATUS</th><th/></tr></thead><tbody>{visible.map(r=><tr key={r.name}><td><div className="startup-cell"><div className={'startup-logo '+r.color}>{r.initials}</div><div><strong>{r.name}</strong><small>{r.category}</small></div></div></td><td>{r.detail}</td><td>{r.date}</td><td><span className={'status '+slug(r.status)}>{r.status}</span></td><td><button className="icon-btn small" onClick={()=>onNotify('Opening '+r.name+'.')}><Eye size={16}/></button></td></tr>)}</tbody></table>{!visible.length&&<div className="empty-state">No matching records.</div>}</div>:<div className="empty-module"><div className="empty-icon"><FolderKanban size={25}/></div><h3>Your {title.toLowerCase()} will appear here</h3><p>Start adding records to manage this part of your incubator journey.</p><button className="btn primary" onClick={onCreate}><Plus size={16}/> Get started</button></div>}</div>}
  </div>
 }
 
@@ -318,8 +345,9 @@ function PitchToUs({onNotify}){
  </div>
 }
 
-function ProfilePanel({onNotify}){
- const [section,setSection]=useState('basic');
+function ProfilePanel({onNotify,initialSection='basic'}){
+ const [section,setSection]=useState(initialSection);
+ useEffect(()=>setSection(initialSection),[initialSection]);
  const [saving,setSaving]=useState(false);
  const formRef=useRef(null);
  useEffect(()=>{
