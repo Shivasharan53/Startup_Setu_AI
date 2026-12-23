@@ -756,3 +756,26 @@ a:focus-visible {
   }
   .app-shell nav.top-navigation .top-nav-item{min-height:43px !important}
 }
+
+
+/* Improve readability of the signed-in account area and its dropdown */
+.app-shell .user-menu{gap:11px;padding:7px 10px;border-radius:10px}
+.app-shell .user-menu:hover{background:#f3f6fc}
+.app-shell .user-menu strong{font-size:15px !important;line-height:1.3;font-weight:800;color:#263650}
+.app-shell .user-menu small{font-size:12px !important;line-height:1.35;font-weight:600;color:#66758b}
+.app-shell .user-avatar{width:38px;height:38px;font-size:13px}
+.app-shell .user-menu>svg{width:17px;height:17px}
+.app-shell .profile-pop{width:245px;padding:10px}
+.app-shell .profile-pop button{
+  min-height:43px;
+  padding:10px 13px;
+  border-radius:8px;
+  font-size:14px !important;
+  line-height:1.35;
+  font-weight:650;
+  color:#34445d;
+}
+.app-shell .profile-pop button:hover{background:#f0f4ff;color:#244fb7}
+@media(max-width:650px){
+  .app-shell .user-menu span{display:none}
+}
