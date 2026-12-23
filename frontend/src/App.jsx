@@ -320,7 +320,7 @@ function PitchToUs({onNotify}){
  const [submitted,setSubmitted]=useState(false);
  const submit=e=>{e.preventDefault();setSubmitted(true);onNotify('Pitch submission saved in this preview. Backend submission is not connected yet.')};
  return <div className="page-content module-page pitch-page">
-  <section className="module-heading"><div><div className="eyebrow"><i/> STARTUP INTAKE</div><h1>Pitch to Us</h1><p>Tell us about your startup, the problem you are solving and the support you need.</p></div><a className="btn secondary" href="https://derbifoundation.com/pitch-to-us/" target="_blank" rel="noreferrer">View DERBI reference <ArrowUpRight size={14}/></a></section>
+  <section className="module-heading"><div><div className="eyebrow"><i/> STARTUP INTAKE</div><h1>Pitch to Us</h1><p>Tell us about your startup, the problem you are solving and the support you need.</p></div></section>
   <div className="pitch-intro"><div><span className="public-eyebrow">START YOUR INCUBATION JOURNEY</span><h2>Have an idea with the potential to make a difference?</h2><p>Share your details and pitch deck. Our incubation team can review your proposal and understand how the incubator may support your journey.</p></div><div className="pitch-steps"><span><b>01</b> Share your idea</span><span><b>02</b> Select support needs</span><span><b>03</b> Submit your pitch deck</span></div></div>
   <form className="panel pitch-form" onSubmit={submit}>
    <div className="pitch-section-head"><div><h2>Founder and startup details</h2><p>Fields marked * are required.</p></div><span className="status new">New pitch</span></div>
