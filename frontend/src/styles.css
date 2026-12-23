@@ -1153,19 +1153,46 @@ a:focus-visible {
 }
 
 
-/* Subtle motion for the homepage headline */
+/* Continuous left-to-right homepage headline marquee */
 .public-home .public-hero-headline{
- background-size:200% 100%;
- animation:heroHeadlineEnter .85s ease-out both,heroHeadlineShimmer 7s ease-in-out 1s infinite;
+ display:block;
+ width:100%;
+ max-width:100%;
+ overflow:hidden;
+ white-space:nowrap;
+ background:none;
+ -webkit-text-fill-color:initial;
+ color:#3159c9;
 }
-@keyframes heroHeadlineEnter{
- from{opacity:0;transform:translateX(-28px)}
- to{opacity:1;transform:translateX(0)}
+.public-home .headline-marquee{
+ display:block;
+ width:100%;
+ overflow:hidden;
+ white-space:nowrap;
 }
-@keyframes heroHeadlineShimmer{
- 0%,100%{background-position:0% 50%}
- 50%{background-position:100% 50%}
+.public-home .headline-marquee-track{
+ display:flex;
+ width:max-content;
+ will-change:transform;
+ animation:headlineMarqueeRight 12s linear infinite;
+}
+.public-home .headline-marquee-track>span{
+ display:block;
+ flex:0 0 auto;
+ padding-right:2.5rem;
+ white-space:nowrap;
+ background:linear-gradient(100deg,#3159c9 0%,#7654c8 55%,#d77d43 100%);
+ -webkit-background-clip:text;
+ background-clip:text;
+ -webkit-text-fill-color:transparent;
+}
+@keyframes headlineMarqueeRight{
+ from{transform:translateX(-50%)}
+ to{transform:translateX(0)}
+}
+@media(max-width:650px){
+ .public-home .public-hero-headline{font-size:clamp(25px,6vw,37px);white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){
- .public-home .public-hero-headline{animation:none}
+ .public-home .headline-marquee-track{animation:none;transform:none}
 }
