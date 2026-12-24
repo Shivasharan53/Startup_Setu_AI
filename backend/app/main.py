@@ -9,6 +9,7 @@ from app.api.auth import router as auth_router
 from app.api.incubator import router as incubator_router
 from app.models.password_reset import PasswordResetOTP
 from app.models.incubator_profile import IncubatorProfile
+from app.models.incubator_person import IncubatorPerson
 from app.db.session import engine
 
 app = FastAPI(
@@ -59,6 +60,7 @@ def health_check():
 def create_password_reset_table():
     PasswordResetOTP.__table__.create(bind=engine, checkfirst=True)
     IncubatorProfile.__table__.create(bind=engine, checkfirst=True)
+    IncubatorPerson.__table__.create(bind=engine, checkfirst=True)
 
     columns = {column["name"] for column in inspect(engine).get_columns("incubator_profiles")}
     additions = {
