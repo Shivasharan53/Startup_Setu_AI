@@ -484,6 +484,10 @@ function ProfilePanel({onNotify,initialSection='basic'}){
    .then(profile=>{
     if(!profile) return;
     setSavedProfile(profile);
+    fetch(`${API_BASE_URL}/incubator/profile/people`,{headers:{Authorization:`Bearer ${token}`}})
+     .then(async response=>{if(!response.ok)throw new Error('Could not load saved team and advisor details.');return response.json();})
+     .then(people=>setPeopleCounts({leadership:people.filter(person=>person.group_key==='leadership').length,managing_team:people.filter(person=>person.group_key==='managing_team').length,board_advisor:people.filter(person=>person.group_key==='board_advisor').length}))
+     .catch(error=>onNotify(error.message));
     if(!formRef.current) return;
     const form=formRef.current;
     const set=(name,value)=>{const field=form.elements.namedItem(name);if(field&&value!=null)field.value=value;};
@@ -494,7 +498,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     set('incubatorType',profile.incubator_type);
     const address=(profile.address||'').split(' | ');
     set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);
-    set('website',profile.website);set('linkedin',profile.linkedin_url);set('mission',profile.mission);
+    set('website',profile.website);set('linkedin',profile.linkedin_url);set('instagram',profile.instagram_url);set('facebook',profile.facebook_url);set('youtube',profile.youtube_url);set('twitter',profile.twitter_url);set('mission',profile.mission);
     set('contactPerson',profile.contact_person);set('contactEmail',profile.contact_email);set('contactPhone',profile.contact_phone);
     set('supportEmail',profile.support_email);set('supportPhone',profile.support_phone);set('supportDetails',profile.support_details);
     const vision=(profile.vision||'').split(' | ');set('vision',vision[0]);set('purpose',vision[1]);
@@ -521,7 +525,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
    mission:value('mission'),
    vision:[value('vision'),value('purpose')].filter(Boolean).join(' | '),
    domains:[value('domain'),value('programList'),value('servicesList')].filter(Boolean).join(' | '),
-   linkedin_url:value('linkedin'),
+   linkedin_url:value('linkedin'),instagram_url:value('instagram'),facebook_url:value('facebook'),youtube_url:value('youtube'),twitter_url:value('twitter'),
    contact_person:value('contactPerson'),contact_email:value('contactEmail'),contact_phone:value('contactPhone'),
    support_email:value('supportEmail'),support_phone:value('supportPhone'),support_details:value('supportDetails')
   };
@@ -545,24 +549,34 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     const refreshed=await fetch(`${API_BASE_URL}/incubator/profile`,{headers});
     if(refreshed.ok)setSavedProfile(await refreshed.json());
     onNotify('Incubator profile and company image saved successfully.');
-   }else onNotify(missingGroup?'Basic profile saved. Now add at least one person to Leadership, Managing Team and Board of Advisors, then save again.':method==='POST'?'Incubator profile created successfully.':'Incubator profile updated successfully.');
+   }else onNotify(method==='POST'?'Incubator profile created successfully.':'Incubator profile updated successfully.');
   }catch(error){onNotify(error.message||'Unable to save the profile.');}
   finally{setSaving(false);}
  };
+ const splitSaved=(value)=>String(value||'').split(' | ').map(item=>item.trim()).filter(Boolean);
+ const associationParts=splitSaved(savedProfile?.association);
+ const addressParts=splitSaved(savedProfile?.address);
+ const visionParts=splitSaved(savedProfile?.vision);
+ const domainParts=splitSaved(savedProfile?.domains);
+ const basicFields=savedProfile?[
+  savedProfile.incubator_name,savedProfile.organization_name,associationParts[0],associationParts[1],
+  savedProfile.incubator_type,addressParts[0],savedProfile.website,addressParts[1],addressParts[2],
+  savedProfile.linkedin_url
+ ]:[];
+ const detailFields=savedProfile?[savedProfile.mission,visionParts[0],visionParts[1],domainParts[0],domainParts[1],domainParts[2]]:[];
+ const supportFields=savedProfile?[savedProfile.contact_person,savedProfile.contact_email,savedProfile.contact_phone,savedProfile.support_email,savedProfile.support_phone,savedProfile.support_details]:[];
+ const hasAll=values=>values.length>0&&values.every(value=>String(value||'').trim());
  const completionSections=[
-  {label:'Basic information',complete:Boolean(savedProfile?.incubator_name&&savedProfile?.organization_name&&savedProfile?.association&&savedProfile?.incubator_type&&savedProfile?.website&&savedProfile?.address&&savedProfile?.linkedin_url)},
-  {label:'Profiles in detail',complete:Boolean(savedProfile?.mission&&savedProfile?.vision&&savedProfile?.domains)},
-  {label:'Support information',complete:Boolean(savedProfile?.contact_person&&savedProfile?.contact_email&&savedProfile?.contact_phone&&savedProfile?.support_email&&savedProfile?.support_phone&&savedProfile?.support_details)}
+  {label:'Basic information & office details',complete:hasAll(basicFields)},
+  {label:'Company logo',complete:Boolean(savedProfile?.image_url)},
+  {label:'Social media links',complete:Boolean(savedProfile?.linkedin_url||savedProfile?.instagram_url||savedProfile?.facebook_url||savedProfile?.youtube_url||savedProfile?.twitter_url)},
+  {label:'Incubator leadership',complete:peopleCounts.leadership>0},
+  {label:'Managing team',complete:peopleCounts.managing_team>0},
+  {label:'Board of advisors',complete:peopleCounts.board_advisor>0},
+  {label:'Profiles in detail',complete:hasAll(detailFields)},
+  {label:'Contact & support information',complete:hasAll(supportFields)}
  ];
- const profileCompletion=(()=>{
-  const fields=savedProfile?[
-   savedProfile.incubator_name,savedProfile.organization_name,savedProfile.association,savedProfile.incubator_type,
-   savedProfile.website,savedProfile.address,savedProfile.linkedin_url,savedProfile.mission,savedProfile.vision,
-   savedProfile.domains,savedProfile.contact_person,savedProfile.contact_email,savedProfile.contact_phone,
-   savedProfile.support_email,savedProfile.support_phone,savedProfile.support_details
-  ]:[];
-  return Math.round(fields.filter(value=>String(value||'').trim()).length/16*100);
- })();
+ const profileCompletion=Math.round(completionSections.filter(item=>item.complete).length/completionSections.length*100);
  const editSavedProfile=()=>{setSection('basic');setShowSavedProfile(false);};
  useEffect(()=>{
   if(showSavedProfile||!savedProfile||!formRef.current)return;
@@ -575,7 +589,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
   set('incubatorType',savedProfile.incubator_type);
   const address=(savedProfile.address||'').split(' | ');
   set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);
-  set('website',savedProfile.website);set('linkedin',savedProfile.linkedin_url);
+  set('website',savedProfile.website);set('linkedin',savedProfile.linkedin_url);set('instagram',savedProfile.instagram_url);set('facebook',savedProfile.facebook_url);set('youtube',savedProfile.youtube_url);set('twitter',savedProfile.twitter_url);
   set('mission',savedProfile.mission);
   const vision=(savedProfile.vision||'').split(' | ');
   set('vision',vision[0]);set('purpose',vision[1]);
@@ -613,7 +627,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     <div className="field"><label>X (Twitter)</label><input type="url" name="twitter" placeholder="https://x.com/..."/></div>
    </div></section>
    <section data-profile-section="team" hidden={section!=='team'}><h3>Team &amp; Leadership</h3><p className="profile-section-help">Introduce the people who lead and manage your incubator.</p><TeamGroup groupKey="leadership" onCountChange={count=>setPeopleCounts(current=>({...current,leadership:count}))} title="Incubator Leadership" description="Add your CEO, director, manager or head of incubator." roles={["CEO","Director","Manager","Head of Incubator","Other"]}/><TeamGroup groupKey="managing_team" onCountChange={count=>setPeopleCounts(current=>({...current,managing_team:count}))} title="Managing Team" description="Add the people responsible for daily operations and programmes." roles={["Program Manager","Operations Manager","Community Manager","Finance Manager","Other"]}/></section>
-   <section data-profile-section="board" hidden={section!=='board'}><h3>Board of Advisors</h3><p className="profile-section-help">Add experienced professionals who provide strategic guidance to your incubator.</p><TeamGroup title="Board of Advisors" description="Add chairpersons, industry experts and academic advisors." roles={["Chairperson","Advisor","Industry Expert","Academic Advisor","Other"]}/></section>
+   <section data-profile-section="board" hidden={section!=='board'}><h3>Board of Advisors</h3><p className="profile-section-help">Add experienced professionals who provide strategic guidance to your incubator.</p><TeamGroup groupKey="board_advisor" title="Board of Advisors" description="Add chairpersons, industry experts and academic advisors." roles={["Chairperson","Advisor","Industry Expert","Academic Advisor","Other"]}/></section>
    <section data-profile-section="details" hidden={section!=='details'}>
     <h3>Profiles in Detail</h3>
     <p className="profile-section-help">Tell startups about your incubator, its focus areas, programmes and the support you provide.</p>
@@ -659,7 +673,7 @@ function SavedIncubatorProfile({profile}){
   ['Incubator name',profile.incubator_name],['Organisation name',profile.organization_name],
   ['Association',association[0]],['Accreditation',association[1]],['Incubator type',profile.incubator_type],
   ['Office information',address[0]],['Address',address[1]||address[0]],['Google Maps',address[2]],
-  ['Website',profile.website],['LinkedIn',profile.linkedin_url],
+  ['Website',profile.website],['LinkedIn',profile.linkedin_url],['Instagram',profile.instagram_url],['Facebook',profile.facebook_url],['YouTube',profile.youtube_url],['X (Twitter)',profile.twitter_url],
   ['Mission',profile.mission],['Vision',vision[0]],['Purpose',vision[1]],
   ['Domain',domains[0]],['Programs',domains[1]],['Services',domains[2]],
   ['Contact person',profile.contact_person],['Contact email',profile.contact_email],['Contact phone',profile.contact_phone],
@@ -668,7 +682,7 @@ function SavedIncubatorProfile({profile}){
  return <div className="profile-fields saved-incubator-profile">
   <div className="saved-profile-heading"><div><span className="eyebrow">SAVED INFORMATION</span><h3>{profile.incubator_name}</h3><p>{profile.organization_name}</p></div>{profile.image_url&&<img src={profile.image_url.startsWith('http')?profile.image_url:API_BASE_URL+profile.image_url} alt="Incubator logo"/>}</div>
   {['Basic information','Office and contact','Mission and focus','Support'].map((group,index)=>{
-   const slices=[[0,5],[5,10],[10,16],[16,22]][index];
+   const slices=[[0,5],[5,10],[10,15],[15,21]][index];
    return <section className="saved-profile-section" key={group}><h3>{group}</h3><div className="saved-profile-grid">{rows.slice(...slices).map(([label,value])=><div className="saved-profile-item" key={label}><small>{label}</small><p>{value||'Not provided'}</p></div>)}</div></section>;
   })}
  </div>;
