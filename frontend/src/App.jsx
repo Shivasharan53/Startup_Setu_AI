@@ -595,12 +595,21 @@ function ProfilePanel({onNotify,initialSection='basic'}){
   set('supportEmail',savedProfile.support_email);set('supportPhone',savedProfile.support_phone);set('supportDetails',savedProfile.support_details);
  },[showSavedProfile,savedProfile]);
  const deleteProfile=async()=>{if(!savedProfile?.id)return;if(!window.confirm('Delete your incubator profile? This action cannot be undone.'))return;const token=sessionStorage.getItem('access_token');try{const response=await fetch(`${API_BASE_URL}/incubator/profile`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.detail||'Could not delete the profile.');setSavedProfile(null);setShowSavedProfile(false);if(formRef.current)formRef.current.reset();onNotify('Incubator profile deleted successfully.');}catch(error){onNotify(error.message||'Unable to delete the profile.');}};
+ if(showSavedProfile){
+  return <div className="page-content module-page saved-profile-page">
+   <div className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Incubator Profile</h1><p>Saved information for your incubator.</p></div><button type="button" className="btn secondary" onClick={()=>{setShowSavedProfile(false);setSection('basic')}}><ChevronLeft size={16}/> Return to Incubator Profile</button></div>
+   <div className="panel saved-profile-page-panel">
+    <SavedIncubatorProfile profile={savedProfile}/>
+    <div className="saved-profile-actions"><button type="button" className="btn secondary" onClick={editSavedProfile}><Pencil size={15}/> Edit profile</button><button type="button" className="btn danger" onClick={deleteProfile}><X size={15}/> Delete profile</button></div>
+   </div>
+  </div>;
+ }
  return <div className="profile-layout"><div className="panel profile-main">
   <div className="profile-banner"><div className="profile-brand">I</div><div className="profile-banner-copy"><h2>Incubator profile</h2><p>Manage your incubator information, leadership and support details.</p></div><button type="button" className="btn secondary profile-view-button" onClick={()=>setShowSavedProfile(true)}><Eye size={16}/> View Profile</button></div>
   <div className="profile-section-tabs" role="tablist" aria-label="Incubator profile sections">
    {[{id:'basic',label:'Basic Information',icon:Building2},{id:'team',label:'Team & Leadership',icon:Users},{id:'board',label:'Board of Advisors',icon:GraduationCap},{id:'details',label:'Profiles in Detail',icon:IdCard}].map(item=>{const Icon=item.icon;return <button type="button" role="tab" aria-selected={!showSavedProfile&&section===item.id} key={item.id} className={!showSavedProfile&&section===item.id?'selected':''} onClick={()=>{setShowSavedProfile(false);setSection(item.id)}}><Icon size={16}/>{item.label}</button>})}
   </div>
-  {showSavedProfile ? <><SavedIncubatorProfile profile={savedProfile}/><div className="saved-profile-actions"><button type="button" className="btn secondary" onClick={()=>{setShowSavedProfile(false);setSection('basic')}}><ChevronLeft size={15}/> Return to Incubator Profile</button><button type="button" className="btn secondary" onClick={editSavedProfile}><Pencil size={15}/> Edit profile</button><button type="button" className="btn danger" onClick={deleteProfile}><X size={15}/> Delete profile</button></div></> : <form ref={formRef} className="profile-fields incubator-profile-form" onSubmit={e=>e.preventDefault()}>
+  <form ref={formRef} className="profile-fields incubator-profile-form" onSubmit={e=>e.preventDefault()}>
    <section data-profile-section="basic" hidden={section!=='basic'}><h3>Basic information</h3><div className="form-grid">
     <div className="field"><label>Incubator name <span className="required-mark">*</span></label><input required name="incubatorName" placeholder="Enter incubator name"/></div>
     <div className="field"><label>Organisation name <span className="required-mark">*</span></label><input required name="organisationName" placeholder="Enter registered organisation name"/></div>
@@ -656,7 +665,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     </div>
    </section>
    <div className="profile-save"><span>{section==='basic'?'* Required fields must be completed. Social media links other than LinkedIn are optional.':'* Complete all required fields in Basic Information and Profiles in Detail before saving. Team and advisor storage will be connected separately.'}</span><button className="btn primary" type="button" onClick={saveProfile} disabled={saving}>{saving?'Saving...':'Save incubator profile'}</button></div>
-  </form>}
+  </form>
  </div>
  <div className="profile-side"><div className="panel"><div className="panel-heading"><h2>Profile completion</h2><strong>{profileCompletion}%</strong></div><div className="progress"><i className="blue" style={{width:profileCompletion+'%'}}/></div><p className="muted">{profileCompletion===100?'Your saved incubator profile is complete.':'Completion is calculated from the information saved to your incubator profile.'}</p>{completionSections.map(item=><p className={'completion '+(item.complete?'done':'pending')} key={item.label}>{item.complete?'✓':'○'} {item.label}</p>)}</div><div className="panel tip"><Sparkles size={19}/><strong>Make your profile stand out</strong><p>Add accurate organisation, office and support details so startups can discover and understand your incubator.</p></div></div></div>
 }
