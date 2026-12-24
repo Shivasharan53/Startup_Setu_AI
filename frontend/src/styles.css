@@ -2127,3 +2127,10 @@ a:focus-visible {
 .saved-profile-item small{display:block;color:#748197;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.45px;margin-bottom:6px}
 .saved-profile-item p{margin:0;color:#26364e;font-size:13px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:650px){.saved-profile-grid{grid-template-columns:1fr}.saved-profile-heading{align-items:flex-start}.saved-profile-heading img{width:58px;height:58px}}
+
+
+/* Incubator profile owner actions */
+.saved-profile-actions{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 22px}
+.saved-profile-actions .btn{display:inline-flex;align-items:center;gap:7px}
+.saved-profile-actions .btn.danger{background:#fff1f1;border:1px solid #f0caca;color:#a83232}
+.saved-profile-actions .btn.danger:hover{background:#ffe4e4}
