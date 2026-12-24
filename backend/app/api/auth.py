@@ -1,10 +1,21 @@
-import hashlib\nimport hmac\nimport logging\nimport os\nimport secrets\nimport smtplib\nfrom datetime import datetime, timedelta, timezone\nfrom email.message import EmailMessage\n\nfrom fastapi import APIRouter, Depends, HTTPException, status
+import hashlib
+import hmac
+import logging
+import os
+import secrets
+import smtplib
+from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models.user import User\nfrom app.models.password_reset import PasswordResetOTP\nfrom app.core.config import SECRET_KEY
+from app.models.user import User
+from app.models.password_reset import PasswordResetOTP
+from app.core.config import SECRET_KEY
 from app.schemas.auth import RegisterRequest, LoginRequest, UserResponse, TokenResponse
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.dependencies import get_current_user
