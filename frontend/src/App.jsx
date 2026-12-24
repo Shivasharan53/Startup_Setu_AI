@@ -333,39 +333,33 @@ function ModulePage({active,title,onNotify,onCreate,profileSection='basic',progr
 
 function PartnersPage(){
  const categories=[
-  {id:'government',title:'Government & Public Sector',note:'Public institutions and government initiatives'},
-  {id:'corporate',title:'Corporate & Industry',note:'Companies and industry collaborators'},
-  {id:'healthcare',title:'Healthcare & Life Sciences',note:'Hospitals and healthcare organizations'},
-  {id:'investment',title:'Investors & Funding',note:'Investment firms and funding networks'},
-  {id:'ecosystem',title:'Academic & Ecosystem',note:'Universities, incubators and innovation networks'},
-  {id:'csr',title:'CSR & Community',note:'CSR programs and community organizations'}
+  {id:'government',title:'Government & Public Sector',note:'Public institutions and government initiatives',icon:Building2,tag:'PUBLIC IMPACT'},
+  {id:'corporate',title:'Corporate & Industry',note:'Companies and industry collaborators',icon:BriefcaseBusiness,tag:'INDUSTRY'},
+  {id:'healthcare',title:'Healthcare & Life Sciences',note:'Hospitals and healthcare organizations',icon:Target,tag:'HEALTH'},
+  {id:'investment',title:'Investors & Funding',note:'Investment firms and funding networks',icon:Wallet,tag:'CAPITAL'},
+  {id:'ecosystem',title:'Academic & Ecosystem',note:'Universities, incubators and innovation networks',icon:GraduationCap,tag:'KNOWLEDGE'},
+  {id:'csr',title:'CSR & Community',note:'CSR programs and community organizations',icon:Users,tag:'COMMUNITY'}
  ];
  const [logos,setLogos]=useState(()=>{try{return JSON.parse(localStorage.getItem('startupsetu_partner_logos')||'{}')}catch{return {}}});
- const addLogos=(category,files)=>{
-  Array.from(files||[]).filter(file=>file.type.startsWith('image/')).forEach(file=>{
-   const reader=new FileReader();
-   reader.onload=()=>setLogos(current=>{
-    const next={...current,[category]:[...(current[category]||[]),{name:file.name,src:reader.result}]};
-    try{localStorage.setItem('startupsetu_partner_logos',JSON.stringify(next))}catch{}
-    return next;
-   });
-   reader.readAsDataURL(file);
-  });
- };
- const removeLogo=(category,index)=>setLogos(current=>{
-  const next={...current,[category]:(current[category]||[]).filter((_,i)=>i!==index)};
-  try{localStorage.setItem('startupsetu_partner_logos',JSON.stringify(next))}catch{}
-  return next;
+ const total=categories.reduce((sum,c)=>sum+(logos[c.id]||[]).length,0);
+ const addLogos=(category,files)=>Array.from(files||[]).filter(file=>file.type.startsWith('image/')).forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=()=>setLogos(current=>{const next={...current,[category]:[...(current[category]||[]),{name:file.name,src:reader.result}]};try{localStorage.setItem('startupsetu_partner_logos',JSON.stringify(next))}catch{}return next;});
+  reader.readAsDataURL(file);
  });
+ const removeLogo=(category,index)=>setLogos(current=>{const next={...current,[category]:(current[category]||[]).filter((_,i)=>i!==index)};try{localStorage.setItem('startupsetu_partner_logos',JSON.stringify(next))}catch{}return next;});
  return <div className="page-content module-page partners-page">
-  <section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Partners</h1><p>Organize your partner network by category. Add and update partner logos as your ecosystem grows.</p></div></section>
-  <div className="partner-category-list">{categories.map(category=><section className="panel partner-category" key={category.id}>
-   <div className="partner-category-head"><div><h2>{category.title}</h2><p>{category.note}</p></div><label className="partner-upload"><Plus size={15}/> Add logo<input type="file" accept="image/*" multiple onChange={e=>{addLogos(category.id,e.target.files);e.target.value=''}}/></label></div>
-   <div className="partner-logo-grid">
-    {(logos[category.id]||[]).map((logo,index)=><div className="partner-logo-card" key={logo.name+'-'+index}><img src={logo.src} alt={logo.name}/><button type="button" onClick={()=>removeLogo(category.id,index)} aria-label={'Remove '+logo.name}>×</button></div>)}
-    {!(logos[category.id]||[]).length&&<div className="partner-empty-slot"><Building2 size={20}/><span>No logos added yet</span></div>}
-   </div>
-  </section>)}</div>
+  <section className="partners-hero">
+   <div className="partners-hero-copy"><span className="partners-kicker"><Sparkles size={13}/> ECOSYSTEM NETWORK</span><h1>Build stronger <em>partnerships.</em></h1><p>Bring the organizations behind your incubator together in one clear, organized space.</p><div className="partners-hero-meta"><span><Handshake size={15}/> Partner directory</span><span><CheckCircle2 size={15}/> Managed by your team</span></div></div>
+   <div className="partners-hero-art"><div className="partners-orbit orbit-one"></div><div className="partners-orbit orbit-two"></div><div className="partners-art-core"><Handshake size={38}/></div><span className="orbit-node node-one"><Building2 size={18}/></span><span className="orbit-node node-two"><GraduationCap size={18}/></span><span className="orbit-node node-three"><Wallet size={18}/></span></div>
+  </section>
+  <section className="partners-overview"><div><span className="partners-stat-label">YOUR NETWORK</span><strong>{total}</strong><small>Partner logos added</small></div><div><span className="partners-stat-label">CATEGORIES</span><strong>{categories.length}</strong><small>Ways to organize connections</small></div><div className="partners-overview-note"><Sparkles size={18}/><span><b>Your ecosystem, your way</b><small>Upload a logo to start building each category.</small></span></div></section>
+  <div className="partners-section-heading"><div><span className="partners-kicker">DIRECTORY</span><h2>Explore partner categories</h2><p>Add logos to show the organizations supporting your incubator.</p></div><span className="partners-total-pill">{total} {total===1?'logo':'logos'}</span></div>
+  <div className="partner-category-list">{categories.map((category,index)=>{const Icon=category.icon;const items=logos[category.id]||[];return <section className={'partner-category partner-category-'+category.id} key={category.id}>
+   <div className="partner-category-head"><div className="partner-category-title"><span className="partner-category-icon"><Icon size={20}/></span><div><span className="partner-category-tag">{category.tag}</span><h3>{category.title}</h3><p>{category.note}</p></div></div><div className="partner-category-actions"><span className="partner-item-count">{items.length} {items.length===1?'partner':'partners'}</span><label className="partner-upload"><Plus size={15}/> Upload logo<input type="file" accept="image/*" multiple onChange={e=>{addLogos(category.id,e.target.files);e.target.value=''}}/></label></div></div>
+   <div className="partner-logo-grid">{items.map((logo,i)=><div className="partner-logo-card" key={logo.name+'-'+i}><div className="partner-logo-image"><img src={logo.src} alt={logo.name}/></div><div className="partner-logo-caption"><span title={logo.name}>{logo.name}</span><button type="button" onClick={()=>removeLogo(category.id,i)} aria-label={'Delete '+logo.name} title="Delete logo"><X size={15}/></button></div></div>)}
+   {!items.length&&<label className="partner-empty-slot"><span className="partner-empty-icon"><Plus size={19}/></span><b>Add your first partner</b><small>Choose a logo image to display it here</small><input type="file" accept="image/*" multiple onChange={e=>{addLogos(category.id,e.target.files);e.target.value=''}}/></label>}</div>
+  </section>})}</div>
  </div>
 }
 
