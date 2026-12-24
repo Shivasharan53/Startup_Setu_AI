@@ -86,3 +86,7 @@ def create_password_reset_table():
         for name, sql_type in additions.items():
             if name not in columns:
                 connection.execute(text(f"ALTER TABLE incubator_profiles ADD COLUMN {name} {sql_type}"))
+    person_columns = {column["name"] for column in inspect(engine).get_columns("incubator_people")}
+    if "gender" not in person_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE incubator_people ADD COLUMN gender VARCHAR(30)"))
