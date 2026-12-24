@@ -2089,3 +2089,5 @@ a:focus-visible {
   .partners-page .partner-logo-card,
   .partners-page .partner-empty-slot{min-height:112px}
 }
+
+.auth-forgot-link{display:inline-flex;align-self:flex-end;background:none;border:0;color:#315b91;font:600 13px inherit;cursor:pointer;padding:2px 0;margin-top:2px}.auth-forgot-link:hover{text-decoration:underline}.auth-success{color:#167447;background:#eaf7ef;border:1px solid #c9ead5;border-radius:9px;padding:10px 12px;font-size:13px;margin:0}
