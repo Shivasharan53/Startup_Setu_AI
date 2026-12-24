@@ -14,6 +14,10 @@ class IncubatorProfileCreate(BaseModel):
     vision: Optional[str] = None
     domains: Optional[str] = None
     linkedin_url: Optional[str] = Field(default=None, max_length=255)
+    instagram_url: Optional[str] = Field(default=None, max_length=255)
+    facebook_url: Optional[str] = Field(default=None, max_length=255)
+    youtube_url: Optional[str] = Field(default=None, max_length=255)
+    twitter_url: Optional[str] = Field(default=None, max_length=255)
     contact_person: Optional[str] = Field(default=None, max_length=200)
     contact_email: Optional[str] = Field(default=None, max_length=255)
     contact_phone: Optional[str] = Field(default=None, max_length=50)
@@ -33,6 +37,10 @@ class IncubatorProfileUpdate(BaseModel):
     vision: Optional[str] = None
     domains: Optional[str] = None
     linkedin_url: Optional[str] = Field(default=None, max_length=255)
+    instagram_url: Optional[str] = Field(default=None, max_length=255)
+    facebook_url: Optional[str] = Field(default=None, max_length=255)
+    youtube_url: Optional[str] = Field(default=None, max_length=255)
+    twitter_url: Optional[str] = Field(default=None, max_length=255)
     contact_person: Optional[str] = Field(default=None, max_length=200)
     contact_email: Optional[str] = Field(default=None, max_length=255)
     contact_phone: Optional[str] = Field(default=None, max_length=50)
@@ -54,6 +62,10 @@ class IncubatorProfileResponse(BaseModel):
     vision: Optional[str] = None
     domains: Optional[str] = None
     linkedin_url: Optional[str] = None
+    instagram_url: Optional[str] = None
+    facebook_url: Optional[str] = None
+    youtube_url: Optional[str] = None
+    twitter_url: Optional[str] = None
     contact_person: Optional[str] = None
     contact_email: Optional[str] = None
     contact_phone: Optional[str] = None
