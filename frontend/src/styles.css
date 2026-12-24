@@ -1767,3 +1767,128 @@ a:focus-visible {
     right:0;
   }
 }
+
+
+/* Partners: immersive full-width workspace, not floating white cards */
+.module-page.partners-page{
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  padding:22px clamp(18px,3vw,46px) 60px !important;
+  background:linear-gradient(180deg,#f2f5fa 0%,#eaf0f8 100%) !important;
+  border-radius:0 !important;
+}
+.partners-page .partners-hero{
+  width:100%;
+  min-height:220px;
+  margin:0 0 28px;
+  padding:38px clamp(24px,4vw,60px);
+  border:1px solid #d8e2f1;
+  border-radius:18px;
+  background:linear-gradient(115deg,#142b4b 0%,#1f4774 56%,#315f91 100%) !important;
+  box-shadow:0 14px 34px #1c35531c;
+}
+.partners-page .partners-hero h1{color:#fff !important}
+.partners-page .partners-hero h1 em{color:#f3c27c !important}
+.partners-page .partners-hero-copy>p{color:#d8e4f2 !important}
+.partners-page .partners-hero-meta span{color:#edf4fc !important}
+.partners-page .partners-hero-art{flex-basis:230px}
+.partners-page .partners-section-heading{
+  width:100%;
+  margin:0 auto 24px !important;
+  padding:4px 0 18px;
+  border-bottom:1px solid #d8e1ed;
+  text-align:center;
+  justify-content:center;
+}
+.partners-page .partners-section-heading>div{width:100%}
+.partners-page .partners-section-heading h2{
+  color:#1d3554 !important;
+  font-size:clamp(22px,2.2vw,28px) !important;
+}
+.partners-page .partners-section-heading p{color:#718198 !important}
+.partners-page .partners-total-pill{display:none !important}
+.partners-page .partner-category-list{
+  display:flex !important;
+  flex-direction:column;
+  gap:18px !important;
+  width:100%;
+}
+.partners-page .partner-category{
+  width:100%;
+  min-height:230px;
+  padding:24px clamp(18px,3vw,34px) 28px !important;
+  border:1px solid #d7e1ed !important;
+  border-left:4px solid #3159c9 !important;
+  border-radius:15px !important;
+  background:transparent !important;
+  box-shadow:0 5px 18px #1c35530a !important;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.partners-page .partner-category:hover{
+  transform:none !important;
+  border-color:#b9c9df !important;
+  box-shadow:0 10px 26px #1c355312 !important;
+}
+.partners-page .partner-category-head{
+  min-height:126px;
+  margin-bottom:18px !important;
+  padding:8px 160px 8px !important;
+  justify-content:center;
+}
+.partners-page .partner-category-title{gap:9px}
+.partners-page .partner-category-icon{
+  width:48px;height:48px;flex-basis:48px;
+  border:1px solid #d6e2f3;
+  border-radius:15px;
+  background:#e4ebf8 !important;
+  color:#3159c9 !important;
+}
+.partners-page .partner-category-tag{color:#5676aa !important}
+.partners-page .partner-category-title h3{
+  color:#1d3554 !important;
+  font-size:17px !important;
+}
+.partners-page .partner-category-title p{color:#718198 !important;font-size:12px !important}
+.partners-page .partner-category-actions{top:8px !important;right:4px !important}
+.partners-page .partner-item-count{color:#657791 !important;font-size:11px}
+.partners-page .partner-upload{
+  padding:10px 15px !important;
+  border:1px solid #c7d5eb !important;
+  border-radius:9px !important;
+  background:#e5ecf8 !important;
+  color:#244d91 !important;
+  font-size:12px !important;
+}
+.partners-page .partner-upload:hover{background:#d9e4f5 !important}
+.partners-page .partner-logo-grid{
+  grid-template-columns:repeat(auto-fit,minmax(160px,210px)) !important;
+  justify-content:center !important;
+  gap:14px !important;
+}
+.partners-page .partner-logo-card{
+  border:1px solid #d5dfed !important;
+  background:#f5f7fb !important;
+  border-radius:12px !important;
+}
+.partners-page .partner-logo-image{background:#edf2f9 !important;height:90px}
+.partners-page .partner-empty-slot{
+  min-height:108px;
+  border:1px dashed #aebfd7 !important;
+  border-radius:12px !important;
+  background:#eaf0f8 !important;
+  color:#657995 !important;
+}
+.partners-page .partner-empty-slot:hover{background:#e1eaf6 !important;border-color:#7895bf !important}
+.partners-page .partner-empty-icon{background:#dce6f5 !important;color:#3159c9 !important}
+.partners-page .partner-empty-slot b{color:#36577f !important}
+.partners-page .partner-empty-slot small{color:#7b8da5 !important}
+@media(max-width:700px){
+  .module-page.partners-page{padding:14px 12px 36px !important}
+  .partners-page .partners-hero{min-height:0;padding:26px 22px;border-radius:14px}
+  .partners-page .partner-category{min-height:0;padding:18px 14px 20px !important}
+  .partners-page .partner-category-head{padding:54px 0 8px !important;min-height:0}
+  .partners-page .partner-category-actions{top:0 !important;right:0 !important}
+  .partners-page .partner-category-title h3{font-size:15px !important}
+  .partners-page .partner-empty-slot{grid-column:1/-1}
+}
