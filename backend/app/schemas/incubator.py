@@ -10,6 +10,13 @@ class IncubatorProfileCreate(BaseModel):
     incubator_type: Optional[str] = Field(default=None, max_length=50)
     website: Optional[str] = Field(default=None, max_length=255)
     address: Optional[str] = None
+    office_information: Optional[str] = None
+    current_address: Optional[str] = None
+    pincode: Optional[str] = Field(default=None, max_length=12)
+    country: Optional[str] = Field(default=None, max_length=100)
+    city: Optional[str] = Field(default=None, max_length=120)
+    state: Optional[str] = Field(default=None, max_length=120)
+    google_maps_url: Optional[str] = Field(default=None, max_length=500)
     mission: Optional[str] = None
     vision: Optional[str] = None
     domains: Optional[str] = None
@@ -33,6 +40,13 @@ class IncubatorProfileUpdate(BaseModel):
     incubator_type: Optional[str] = Field(default=None, max_length=50)
     website: Optional[str] = Field(default=None, max_length=255)
     address: Optional[str] = None
+    office_information: Optional[str] = None
+    current_address: Optional[str] = None
+    pincode: Optional[str] = Field(default=None, max_length=12)
+    country: Optional[str] = Field(default=None, max_length=100)
+    city: Optional[str] = Field(default=None, max_length=120)
+    state: Optional[str] = Field(default=None, max_length=120)
+    google_maps_url: Optional[str] = Field(default=None, max_length=500)
     mission: Optional[str] = None
     vision: Optional[str] = None
     domains: Optional[str] = None
@@ -58,6 +72,13 @@ class IncubatorProfileResponse(BaseModel):
     incubator_type: Optional[str] = None
     website: Optional[str] = None
     address: Optional[str] = None
+    office_information: Optional[str] = None
+    current_address: Optional[str] = None
+    pincode: Optional[str] = Field(default=None, max_length=12)
+    country: Optional[str] = Field(default=None, max_length=100)
+    city: Optional[str] = Field(default=None, max_length=120)
+    state: Optional[str] = Field(default=None, max_length=120)
+    google_maps_url: Optional[str] = Field(default=None, max_length=500)
     mission: Optional[str] = None
     vision: Optional[str] = None
     domains: Optional[str] = None
