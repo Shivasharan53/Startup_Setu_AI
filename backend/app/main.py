@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.auth import router as auth_router
-from app.api.incubator import router as incubator_router
+from app.api.incubator import router as incubator_router\nfrom app.models.password_reset import PasswordResetOTP\nfrom app.db.session import engine
 
 app = FastAPI(
     title="Startup_SetuAI API",
@@ -49,3 +49,8 @@ def health_check():
         "status": "healthy",
         "application": "Startup_SetuAI",
     }
+
+
+@app.on_event("startup")
+def create_password_reset_table():
+    PasswordResetOTP.__table__.create(bind=engine, checkfirst=True)
