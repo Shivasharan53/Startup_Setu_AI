@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import get_current_user
 from app.db.session import get_db
 from app.models.incubator_profile import IncubatorProfile
+from app.models.incubator_person import IncubatorPerson
+from app.schemas.incubator_person import IncubatorPersonCreate, IncubatorPersonResponse
 from app.models.user import User
 from app.schemas.incubator import (
     IncubatorProfileCreate,
@@ -163,3 +165,40 @@ async def upload_incubator_image(
             old_file.unlink()
 
     return profile
+
+
+@router.get("/people", response_model=list[IncubatorPersonResponse])
+def list_incubator_people(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    profile = db.query(IncubatorProfile).filter(IncubatorProfile.user_id == current_user.id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Create your incubator profile first.")
+    return db.query(IncubatorPerson).filter(IncubatorPerson.profile_id == profile.id).order_by(IncubatorPerson.id.asc()).all()
+
+
+@router.post("/people", response_model=IncubatorPersonResponse, status_code=status.HTTP_201_CREATED)
+def add_incubator_person(data: IncubatorPersonCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    profile = db.query(IncubatorProfile).filter(IncubatorProfile.user_id == current_user.id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Create your incubator profile first.")
+    if data.group_key not in {"leadership", "managing_team", "board_advisor"}:
+        raise HTTPException(status_code=422, detail="Invalid team category.")
+    if len(data.photo) > 7_000_000:
+        raise HTTPException(status_code=413, detail="Photo is too large. Use an image under 5 MB.")
+    person = IncubatorPerson(profile_id=profile.id, **data.model_dump())
+    db.add(person)
+    db.commit()
+    db.refresh(person)
+    return person
+
+
+@router.delete("/people/{person_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_incubator_person(person_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    profile = db.query(IncubatorProfile).filter(IncubatorProfile.user_id == current_user.id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Incubator profile not found.")
+    person = db.query(IncubatorPerson).filter(IncubatorPerson.id == person_id, IncubatorPerson.profile_id == profile.id).first()
+    if not person:
+        raise HTTPException(status_code=404, detail="Team member not found.")
+    db.delete(person)
+    db.commit()
+    return None
