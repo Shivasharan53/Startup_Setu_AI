@@ -14,6 +14,12 @@ class IncubatorProfileCreate(BaseModel):
     vision: Optional[str] = None
     domains: Optional[str] = None
     linkedin_url: Optional[str] = Field(default=None, max_length=255)
+    contact_person: Optional[str] = Field(default=None, max_length=200)
+    contact_email: Optional[str] = Field(default=None, max_length=255)
+    contact_phone: Optional[str] = Field(default=None, max_length=50)
+    support_email: Optional[str] = Field(default=None, max_length=255)
+    support_phone: Optional[str] = Field(default=None, max_length=50)
+    support_details: Optional[str] = None
 
 
 class IncubatorProfileUpdate(BaseModel):
@@ -27,6 +33,12 @@ class IncubatorProfileUpdate(BaseModel):
     vision: Optional[str] = None
     domains: Optional[str] = None
     linkedin_url: Optional[str] = Field(default=None, max_length=255)
+    contact_person: Optional[str] = Field(default=None, max_length=200)
+    contact_email: Optional[str] = Field(default=None, max_length=255)
+    contact_phone: Optional[str] = Field(default=None, max_length=50)
+    support_email: Optional[str] = Field(default=None, max_length=255)
+    support_phone: Optional[str] = Field(default=None, max_length=50)
+    support_details: Optional[str] = None
 
 
 class IncubatorProfileResponse(BaseModel):
@@ -42,6 +54,12 @@ class IncubatorProfileResponse(BaseModel):
     vision: Optional[str] = None
     domains: Optional[str] = None
     linkedin_url: Optional[str] = None
+    contact_person: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    support_email: Optional[str] = None
+    support_phone: Optional[str] = None
+    support_details: Optional[str] = None
     image_url: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
