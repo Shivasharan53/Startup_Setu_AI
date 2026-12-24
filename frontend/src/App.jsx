@@ -224,7 +224,7 @@ function PublicHome({onLogin,onRegister,onDemo}){
      </section>
     )}
    </main>
-   <footer className="public-footer"><span className="public-brand"><img className="brand-logo-image footer-logo-image" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></span><span>Incubator management, connected.</span></footer>
+   <footer className="public-footer"><span>Incubator management, connected.</span></footer>
   </div>
  );
 }
