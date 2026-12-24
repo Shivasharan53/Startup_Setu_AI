@@ -320,6 +320,7 @@ function ModulePage({active,title,onNotify,onCreate,profileSection='basic',progr
  const tabs=['All',...(active==='programs'?['Published','Draft']:active==='applications'?['New','In review','Shortlisted']:active==='mentors'?['Active','Available']:[])];
  const visible=rows.filter(r=>`${r.name} ${r.category}`.toLowerCase().includes(search.toLowerCase())&&(tab==='All'||r.status===tab));
  const profile=active==='profile';
+ if(active==='partners') return <PartnersPage/>;
  if(active==='pitch') return <PitchToUs onNotify={onNotify}/>;
  if(active==='startups') return <PortfolioPage initialSection={portfolioSection}/>;
  return <div className="page-content module-page"><section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>{title}</h1><p>{descriptions[active]||descriptions.settings}</p></div>{['programs','mentors'].includes(active)&&<button className="btn primary" onClick={onCreate}><Plus size={16}/>{active==='programs'?'Create program':'Add mentor'}</button>}</section>
@@ -327,6 +328,46 @@ function ModulePage({active,title,onNotify,onCreate,profileSection='basic',progr
  </div>
 }
 
+
+
+
+function PartnersPage(){
+ const categories=[
+  {id:'government',title:'Government & Public Sector',note:'Public institutions and government initiatives'},
+  {id:'corporate',title:'Corporate & Industry',note:'Companies and industry collaborators'},
+  {id:'healthcare',title:'Healthcare & Life Sciences',note:'Hospitals and healthcare organizations'},
+  {id:'investment',title:'Investors & Funding',note:'Investment firms and funding networks'},
+  {id:'ecosystem',title:'Academic & Ecosystem',note:'Universities, incubators and innovation networks'},
+  {id:'csr',title:'CSR & Community',note:'CSR programs and community organizations'}
+ ];
+ const [logos,setLogos]=useState(()=>{try{return JSON.parse(localStorage.getItem('startupsetu_partner_logos')||'{}')}catch{return {}}});
+ const addLogos=(category,files)=>{
+  Array.from(files||[]).filter(file=>file.type.startsWith('image/')).forEach(file=>{
+   const reader=new FileReader();
+   reader.onload=()=>setLogos(current=>{
+    const next={...current,[category]:[...(current[category]||[]),{name:file.name,src:reader.result}]};
+    try{localStorage.setItem('startupsetu_partner_logos',JSON.stringify(next))}catch{}
+    return next;
+   });
+   reader.readAsDataURL(file);
+  });
+ };
+ const removeLogo=(category,index)=>setLogos(current=>{
+  const next={...current,[category]:(current[category]||[]).filter((_,i)=>i!==index)};
+  try{localStorage.setItem('startupsetu_partner_logos',JSON.stringify(next))}catch{}
+  return next;
+ });
+ return <div className="page-content module-page partners-page">
+  <section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Partners</h1><p>Organize your partner network by category. Add and update partner logos as your ecosystem grows.</p></div></section>
+  <div className="partner-category-list">{categories.map(category=><section className="panel partner-category" key={category.id}>
+   <div className="partner-category-head"><div><h2>{category.title}</h2><p>{category.note}</p></div><label className="partner-upload"><Plus size={15}/> Add logo<input type="file" accept="image/*" multiple onChange={e=>{addLogos(category.id,e.target.files);e.target.value=''}}/></label></div>
+   <div className="partner-logo-grid">
+    {(logos[category.id]||[]).map((logo,index)=><div className="partner-logo-card" key={logo.name+'-'+index}><img src={logo.src} alt={logo.name}/><button type="button" onClick={()=>removeLogo(category.id,index)} aria-label={'Remove '+logo.name}>×</button></div>)}
+    {!(logos[category.id]||[]).length&&<div className="partner-empty-slot"><Building2 size={20}/><span>No logos added yet</span></div>}
+   </div>
+  </section>)}</div>
+ </div>
+}
 
 
 function CohortApplicationPage({onNotify,initialTab='applications'}){
