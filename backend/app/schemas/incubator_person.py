@@ -8,6 +8,7 @@ class IncubatorPersonCreate(BaseModel):
     phone: str = Field(min_length=5, max_length=50)
     designation: str = Field(min_length=2, max_length=200)
     role: str = Field(min_length=2, max_length=100)
+    gender: str | None = Field(default=None, max_length=30)
     experience: str = Field(min_length=5)
     linkedin: str = Field(min_length=8, max_length=500)
     photo: str = Field(min_length=20)
