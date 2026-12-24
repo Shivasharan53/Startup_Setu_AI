@@ -1728,3 +1728,42 @@ a:focus-visible {
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
+
+
+/* Keep category identity centered while placing upload action at top-right */
+.partners-page .partner-category{
+  position:relative;
+}
+.partners-page .partner-category-head{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:4px 150px 0;
+  min-height:112px;
+}
+.partners-page .partner-category-title{
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.partners-page .partner-category-actions{
+  position:absolute;
+  top:4px;
+  right:4px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+}
+@media(max-width:600px){
+  .partners-page .partner-category-head{
+    padding:48px 0 0;
+    min-height:0;
+  }
+  .partners-page .partner-category-actions{
+    top:0;
+    right:0;
+  }
+}
