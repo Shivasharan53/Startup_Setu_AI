@@ -3,10 +3,12 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect, text
 
 from app.api.auth import router as auth_router
 from app.api.incubator import router as incubator_router
 from app.models.password_reset import PasswordResetOTP
+from app.models.incubator_profile import IncubatorProfile
 from app.db.session import engine
 
 app = FastAPI(
@@ -56,3 +58,18 @@ def health_check():
 @app.on_event("startup")
 def create_password_reset_table():
     PasswordResetOTP.__table__.create(bind=engine, checkfirst=True)
+    IncubatorProfile.__table__.create(bind=engine, checkfirst=True)
+
+    columns = {column["name"] for column in inspect(engine).get_columns("incubator_profiles")}
+    additions = {
+        "contact_person": "VARCHAR(200)",
+        "contact_email": "VARCHAR(255)",
+        "contact_phone": "VARCHAR(50)",
+        "support_email": "VARCHAR(255)",
+        "support_phone": "VARCHAR(50)",
+        "support_details": "TEXT",
+    }
+    with engine.begin() as connection:
+        for name, sql_type in additions.items():
+            if name not in columns:
+                connection.execute(text(f"ALTER TABLE incubator_profiles ADD COLUMN {name} {sql_type}"))
