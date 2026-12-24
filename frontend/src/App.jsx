@@ -534,6 +534,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(result.detail||'Profile could not be saved.');
    setSavedProfile(result);
+   setShowSavedProfile(true);
    const picture=form.elements.namedItem('companyPicture')?.files?.[0];
    if(picture){
     const imageData=new FormData();imageData.append('image',picture);
@@ -547,13 +548,15 @@ function ProfilePanel({onNotify,initialSection='basic'}){
   }catch(error){onNotify(error.message||'Unable to save the profile.');}
   finally{setSaving(false);}
  };
+ const editSavedProfile=()=>{if(!formRef.current)return;const form=formRef.current;const set=(name,value)=>{const field=form.elements.namedItem(name);if(field&&value!=null)field.value=value;};set('incubatorName',savedProfile?.incubator_name);set('organisationName',savedProfile?.organization_name);const association=(savedProfile?.association||'').split(' | ');set('associationName',association[0]);set('accreditationDetails',association[1]);set('incubatorType',savedProfile?.incubator_type);const address=(savedProfile?.address||'').split(' | ');set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);set('website',savedProfile?.website);set('linkedin',savedProfile?.linkedin_url);set('mission',savedProfile?.mission);set('contactPerson',savedProfile?.contact_person);set('contactEmail',savedProfile?.contact_email);set('contactPhone',savedProfile?.contact_phone);set('supportEmail',savedProfile?.support_email);set('supportPhone',savedProfile?.support_phone);set('supportDetails',savedProfile?.support_details);const vision=(savedProfile?.vision||'').split(' | ');set('vision',vision[0]);set('purpose',vision[1]);const domains=(savedProfile?.domains||'').split(' | ');set('domain',domains[0]);set('programList',domains[1]);set('servicesList',domains[2]);setSection('basic');setShowSavedProfile(false);};
+ const deleteProfile=async()=>{if(!savedProfile?.id)return;if(!window.confirm('Delete your incubator profile? This action cannot be undone.'))return;const token=sessionStorage.getItem('access_token');try{const response=await fetch(`${API_BASE_URL}/incubator/profile`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.detail||'Could not delete the profile.');setSavedProfile(null);setShowSavedProfile(false);if(formRef.current)formRef.current.reset();onNotify('Incubator profile deleted successfully.');}catch(error){onNotify(error.message||'Unable to delete the profile.');}};
  return <div className="profile-layout"><div className="panel profile-main">
   <div className="profile-banner"><div className="profile-brand">I</div><div><h2>Incubator profile</h2><p>Complete your incubator information and add your team.</p></div></div>
   <div className="profile-section-tabs" role="tablist" aria-label="Incubator profile sections">
    <button type="button" role="tab" aria-selected={showSavedProfile} className={showSavedProfile?'selected':''} onClick={()=>setShowSavedProfile(true)}><Eye size={16}/>View Profile</button>
    {[{id:'basic',label:'Basic Information',icon:Building2},{id:'team',label:'Team & Leadership',icon:Users},{id:'board',label:'Board of Advisors',icon:GraduationCap},{id:'details',label:'Profiles in Detail',icon:IdCard}].map(item=>{const Icon=item.icon;return <button type="button" role="tab" aria-selected={section===item.id} key={item.id} className={section===item.id?'selected':''} onClick={()=>{setShowSavedProfile(false);setSection(item.id)}}><Icon size={16}/>{item.label}</button>})}
   </div>
-  {showSavedProfile ? <SavedIncubatorProfile profile={savedProfile}/> : <form ref={formRef} className="profile-fields incubator-profile-form" onSubmit={e=>e.preventDefault()}>
+  {showSavedProfile ? <><SavedIncubatorProfile profile={savedProfile}/><div className="saved-profile-actions"><button type="button" className="btn secondary" onClick={editSavedProfile}><Pencil size={15}/> Edit profile</button><button type="button" className="btn danger" onClick={deleteProfile}><X size={15}/> Delete profile</button></div></> : <form ref={formRef} className="profile-fields incubator-profile-form" onSubmit={e=>e.preventDefault()}>
    <section data-profile-section="basic" hidden={section!=='basic'}><h3>Basic information</h3><div className="form-grid">
     <div className="field"><label>Incubator name <span className="required-mark">*</span></label><input required name="incubatorName" placeholder="Enter incubator name"/></div>
     <div className="field"><label>Organisation name <span className="required-mark">*</span></label><input required name="organisationName" placeholder="Enter registered organisation name"/></div>
