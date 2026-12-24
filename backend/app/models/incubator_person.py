@@ -13,6 +13,7 @@ class IncubatorPerson(Base):
     phone = Column(String(50), nullable=False)
     designation = Column(String(200), nullable=False)
     role = Column(String(100), nullable=False)
+    gender = Column(String(30), nullable=True)
     experience = Column(Text, nullable=False)
     linkedin = Column(String(500), nullable=False)
     photo = Column(Text, nullable=False)
