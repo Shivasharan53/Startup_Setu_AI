@@ -35,7 +35,7 @@ const slug = value => value.toLowerCase().replaceAll(' ','-');
 export default function App(){
  const [active,setActive]=useState('overview');
  const [authMode,setAuthMode]=useState('login');
- const [authenticated,setAuthenticated]=useState(Boolean(localStorage.getItem('access_token')));
+ const [authenticated,setAuthenticated]=useState(Boolean(sessionStorage.getItem('access_token')));
  const [view,setView]=useState('public');
  const [showIntro,setShowIntro]=useState(true);
  const [globalQuery,setGlobalQuery]=useState('');
@@ -51,7 +51,7 @@ export default function App(){
  const [profileMenu,setProfileMenu]=useState(false);
  const [demoMode,setDemoMode]=useState(false);
  const current=navGroups.flatMap(g=>g.items).find(i=>i.id===active);
- useEffect(()=>{const token=localStorage.getItem('access_token');if(!token){setAuthenticated(false);return;}fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${token}`}}).then(r=>{if(!r.ok)throw Error('Session expired');return r.json();}).then(()=>setAuthenticated(true)).catch(()=>{localStorage.removeItem('access_token');setAuthenticated(false);});},[]);
+ useEffect(()=>{const token=sessionStorage.getItem('access_token');if(!token){setAuthenticated(false);return;}fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${token}`}}).then(r=>{if(!r.ok)throw Error('Session expired');return r.json();}).then(()=>setAuthenticated(true)).catch(()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);});},[]);
  useEffect(()=>{const timer=window.setTimeout(()=>setShowIntro(false),3000);return ()=>window.clearTimeout(timer);},[]);
  const filtered=apps;
  const searchIndex=[
@@ -87,7 +87,7 @@ export default function App(){
  if (demoMode) return <DemoWorkspace onExit={()=>setDemoMode(false)}/>;
  if (authenticated && view !== 'public') return <><div className="app-shell">
   <main className="main-area">
-   <header className="topbar"><div className="topbar-left"><div className="top-brand"><img className="top-brand-logo" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setShowGlobalSearch(false);}}}><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");e.currentTarget.blur();}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.slice(0,5).map(item=>{const Icon=item.icon;return <button key={item.id+'-'+item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open</small></button>}):<p>No match</p>}</div>}</div><button className="btn secondary dashboard-home-button" onClick={()=>setView('public')}><Home size={15}/> Go Home</button><div className="popover-wrap"><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap"><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{localStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
+   <header className="topbar"><div className="topbar-left"><div className="top-brand"><img className="top-brand-logo" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setShowGlobalSearch(false);}}}><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");e.currentTarget.blur();}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.slice(0,5).map(item=>{const Icon=item.icon;return <button key={item.id+'-'+item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open</small></button>}):<p>No match</p>}</div>}</div><button className="btn secondary dashboard-home-button" onClick={()=>setView('public')}><Home size={15}/> Go Home</button><div className="popover-wrap"><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap"><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
    <nav className="top-navigation" aria-label="Incubator navigation">{navGroups.map(group=><div className="top-nav-group" key={group.label}><span className="top-nav-label">{group.label}</span><div className="top-nav-items">{group.items.map(item=>{const Icon=item.icon;return <button key={item.id} className={`top-nav-item ${active===item.id?'active':''}`} onClick={()=>setActive(item.id)}><Icon size={15}/><span>{item.label}</span>{item.count&&<small>{item.count}</small>}</button>})}</div></div>)}</nav>
    {active==='account'?<AccountSettings onNotify={notify}/>:active==='overview'?<Dashboard filtered={filtered} apps={apps} setStatus={setStatus} setActive={setActive} notify={notify} openModal={()=>setModal(true)}/>:<ModulePage active={active} title={current?.label||'Dashboard'} onNotify={notify} onCreate={()=>setModal(true)} profileSection={profileSection} programSection={programSection} cohortSection={cohortSection} portfolioSection={portfolioSection}/>}
   </main>
@@ -107,7 +107,7 @@ function AccountSettings({onNotify}){
  const [passwords,setPasswords]=useState({current_password:'',new_password:'',confirm_password:''});
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[changing,setChanging]=useState(false);
  const [showCurrent,setShowCurrent]=useState(false),[showNew,setShowNew]=useState(false);
- const token=localStorage.getItem('access_token');
+ const token=sessionStorage.getItem('access_token');
  useEffect(()=>{fetch(API_BASE_URL+'/auth/me',{headers:{Authorization:'Bearer '+token}}).then(async r=>{if(!r.ok)throw new Error('Could not load account details. Please log in again.');return r.json()}).then(d=>setProfile({full_name:d.full_name||'',email:d.email||'',role:d.role||'incubator',is_active:d.is_active})).catch(e=>onNotify(e.message)).finally(()=>setLoading(false));},[]);
  const saveProfile=async e=>{e.preventDefault();setSaving(true);try{const r=await fetch(API_BASE_URL+'/auth/me',{method:'PATCH',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({full_name:profile.full_name,email:profile.email})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Could not update account details.');setProfile(p=>({...p,full_name:d.full_name,email:d.email}));onNotify('Account details updated successfully.')}catch(e){onNotify(e.message)}finally{setSaving(false)}};
  const changePassword=async e=>{e.preventDefault();if(passwords.new_password!==passwords.confirm_password){onNotify('New passwords do not match.');return}if(!/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,}$/.test(passwords.new_password)){onNotify('Use at least 8 characters with uppercase, lowercase and a number.');return}setChanging(true);try{const r=await fetch(API_BASE_URL+'/auth/change-password',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({current_password:passwords.current_password,new_password:passwords.new_password})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Could not change password.');setPasswords({current_password:'',new_password:'',confirm_password:''});onNotify('Password changed successfully.')}catch(e){onNotify(e.message)}finally{setChanging(false)}};
@@ -265,7 +265,7 @@ function AuthPage({mode,setMode,onSuccess,onBack}){
     tokenData=await loginResponse.json();
     if(!loginResponse.ok) throw new Error(tokenData.detail||'Registration succeeded. Please log in.');
    }
-   localStorage.setItem('access_token',tokenData.access_token);
+   sessionStorage.setItem('access_token',tokenData.access_token);
    const me=await fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${tokenData.access_token}`}});
    onSuccess(me.ok?await me.json():null);
   }catch(err){setError(err.message||'Unable to connect to the server.');}
@@ -498,7 +498,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  const [saving,setSaving]=useState(false);
  const formRef=useRef(null);
  useEffect(()=>{
-  const token=localStorage.getItem('access_token');
+  const token=sessionStorage.getItem('access_token');
   if(!token) return;
   fetch(`${API_BASE_URL}/incubator/profile`,{headers:{'Authorization':`Bearer ${token}`}})
    .then(async response=>{
@@ -529,7 +529,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
   const required=['incubatorName','organisationName','associationName','accreditationDetails','incubatorType','website','address','googleMaps','linkedin','mission','vision','purpose','domain','programList','servicesList','contactPerson','contactEmail','contactPhone','supportEmail','supportPhone','supportDetails'];
   const missing=required.find(name=>!String(fd.get(name)||'').trim());
   if(missing){setSection(['incubatorName','organisationName','associationName','accreditationDetails','incubatorType','website','address','googleMaps','linkedin'].includes(missing)?'basic':'details');onNotify('Please complete all required profile fields before saving.');return;}
-  const token=localStorage.getItem('access_token');
+  const token=sessionStorage.getItem('access_token');
   if(!token){onNotify('Please log in again before saving your profile.');return;}
   const value=name=>String(fd.get(name)||'').trim();
   const payload={
