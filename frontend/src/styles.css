@@ -1649,3 +1649,18 @@ a:focus-visible {
  .partners-page .partners-hero{border-radius:14px}
  .partners-page .partner-category{border-radius:11px}
 }
+
+
+/* Partners categories displayed one below another */
+.partners-page .partner-category-list{
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:16px;
+}
+.partners-page .partner-category{
+  width:100%;
+}
+@media(max-width:900px){
+  .partners-page .partner-category-list{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
