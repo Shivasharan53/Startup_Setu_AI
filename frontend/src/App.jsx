@@ -682,7 +682,7 @@ function SavedIncubatorProfile({profile}){
  return <div className="profile-fields saved-incubator-profile">
   <div className="saved-profile-heading"><div><span className="eyebrow">SAVED INFORMATION</span><h3>{profile.incubator_name}</h3><p>{profile.organization_name}</p></div>{profile.image_url&&<img src={profile.image_url.startsWith('http')?profile.image_url:API_BASE_URL+profile.image_url} alt="Incubator logo"/>}</div>
   {['Basic information','Office and contact','Mission and focus','Support'].map((group,index)=>{
-   const slices=[[0,5],[5,10],[10,15],[15,21]][index];
+   const slices=[[0,10],[10,15],[15,21],[21,26]][index];
    return <section className="saved-profile-section" key={group}><h3>{group}</h3><div className="saved-profile-grid">{rows.slice(...slices).map(([label,value])=><div className="saved-profile-item" key={label}><small>{label}</small><p>{value||'Not provided'}</p></div>)}</div></section>;
   })}
  </div>;
