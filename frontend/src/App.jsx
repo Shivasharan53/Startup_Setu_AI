@@ -5,7 +5,7 @@ import {
   Search, ChevronDown, ChevronRight, ChevronLeft, Plus, ArrowUpRight, RefreshCw,
   MoreHorizontal, Clock3, CheckCircle2, CircleAlert, FileText, Menu, X,
   SlidersHorizontal, Eye, Pencil, BriefcaseBusiness, GraduationCap,
-  UserRoundCheck, TrendingUp, Target, Sparkles, IdCard, Layers, MessageSquareQuote
+  UserRoundCheck, TrendingUp, Target, Sparkles, IdCard, Layers, MessageSquareQuote, Trash2
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
@@ -264,7 +264,7 @@ function Program({name,cohort,progress,color,end}){return <div className="progra
 function Task({title,detail,action,onClick,tone}){return <div className="task-row"><i className={tone}><CircleAlert size={16}/></i><div><strong>{title}</strong><small>{detail}</small></div><button onClick={onClick}>{action} <ArrowUpRight size={13}/></button></div>}
 function Quick({icon:Icon,title,onClick}){return <button className="quick-action" onClick={onClick}><Icon size={19}/><strong>{title}</strong><ArrowUpRight size={14}/></button>}
 
-function ModulePage({active,title,onNotify,onCreate,programs=[],profileSection='basic',programSection='highlights',cohortSection='applications',portfolioSection='overview'}){
+function ModulePage({active,title,onNotify,onCreate,onEdit,onDelete,programs=[],profileSection='basic',programSection='highlights',cohortSection='applications',portfolioSection='overview'}){
  const [tab,setTab]=useState('All');const [search,setSearch]=useState('');
  const descriptions={
  pitch:'Share your startup idea and submit a pitch for incubation support.',
@@ -288,7 +288,7 @@ function ModulePage({active,title,onNotify,onCreate,programs=[],profileSection='
  applications:[],
  mentors:[]
  };
- if(active==='programs') return <ProgramsPage onNotify={onNotify} onCreate={onCreate} programs={programs} initialSection={programSection}/>;
+ if(active==='programs') return <ProgramsPage onNotify={onNotify} onCreate={onCreate} onEdit={onEdit} onDelete={onDelete} programs={programs} initialSection={programSection}/>;
  if(active==='applications') return <CohortApplicationPage onNotify={onNotify} initialTab={cohortSection}/>;
  const rows=datasets[active]||[];
  const tabs=['All',...(active==='programs'?['Published','Draft']:active==='applications'?['New','In review','Shortlisted']:active==='mentors'?['Active','Available']:[])];
