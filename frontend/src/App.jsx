@@ -67,11 +67,11 @@ export default function App(){
   {id:'overview',label:'Things to take care of',section:null,icon:CircleAlert,keywords:'dashboard tasks pending attention'},
   {id:'overview',label:'Quick Actions',section:null,icon:Target,keywords:'dashboard quick actions new program add mentor schedule session funding'},
   {id:'startups',label:'Program Details',section:'program-details',icon:Rocket,keywords:'portfolio program details startup profile'},
-  {id:'startups',label:'Startup Profile',section:null,icon:Building2,keywords:'portfolio startup profile founder details'},
-  {id:'startups',label:'Business Growth',section:null,icon:TrendingUp,keywords:'portfolio revenue growth traction'},
-  {id:'startups',label:'Industry Connect & Market Connect',section:null,icon:Handshake,keywords:'portfolio industry market connections'},
-  {id:'startups',label:'Success Portfolio',section:null,icon:TrendingUp,keywords:'portfolio success funding achievements investor'},
-  {id:'startups',label:'Exit Portfolio',section:null,icon:ArrowUpRight,keywords:'portfolio exit acquisition'},
+  {id:'startups',label:'Startup Profile',section:'startup-profile',icon:Building2,keywords:'portfolio startup profile founder details'},
+  {id:'startups',label:'Business Growth',section:'business-growth',icon:TrendingUp,keywords:'portfolio revenue growth traction'},
+  {id:'startups',label:'Industry Connect & Market Connect',section:'industry-market-connect',icon:Handshake,keywords:'portfolio industry market connections'},
+  {id:'startups',label:'Success Portfolio',section:'success-portfolio',icon:TrendingUp,keywords:'portfolio success funding achievements investor'},
+  {id:'startups',label:'Exit Portfolio',section:'exit-portfolio',icon:ArrowUpRight,keywords:'portfolio exit acquisition'},
   {id:'programs',label:'Program Highlights',section:null,icon:Target,keywords:'programs highlights overview'},
   {id:'programs',label:'Program Impact',section:null,icon:ChartNoAxesCombined,keywords:'program impact participation outcomes'},
   {id:'programs',label:'Past Cohorts',section:null,icon:Users,keywords:'programs past cohorts batches'},
@@ -380,7 +380,10 @@ function ProgramsPage({onNotify,onCreate,initialSection='highlights'}){
 }
 
 
-function PortfolioPage(){
+function PortfolioPage({initialSection='program-details'}){
+ const [activeSection,setActiveSection]=useState(initialSection);
+ useEffect(()=>setActiveSection(initialSection),[initialSection]);
+ const portfolioSections=[['program-details','Program Details'],['startup-profile','Startup Profile'],['business-growth','Business Growth'],['industry-market-connect','Industry Connect & Market Connect'],['success-portfolio','Success Portfolio'],['exit-portfolio','Exit Portfolio']];
  const [programs]=useState([]);
  const [cohorts]=useState([]);
  const [startups]=useState([]);
@@ -394,36 +397,37 @@ function PortfolioPage(){
  const EmptyState=({icon:Icon,title,description})=><div className="portfolio-empty"><Icon size={25}/><strong>{title}</strong><p>{description}</p></div>;
  return <div className="page-content module-page portfolio-page">
   <section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Portfolio</h1><p>Showcase your programs, cohorts, startups, growth, industry connections and exit outcomes.</p></div></section>
+  <section className="portfolio-section-nav panel">{portfolioSections.map(([key,label])=><button type="button" key={key} className={activeSection===key?'selected':''} onClick={()=>setActiveSection(key)}>{label}</button>)}</section>
   <section className="portfolio-filters panel">
    <div className="field"><label htmlFor="portfolio-program">Select Program <span className="required-mark">*</span></label><select id="portfolio-program" value={selectedProgram} onChange={e=>{setSelectedProgram(e.target.value);setSelectedCohort('');setSelectedStartup('')}}><option value="">Select a program</option>{programs.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
    <div className="field"><label htmlFor="portfolio-cohort">Select Cohort <span className="required-mark">*</span></label><select id="portfolio-cohort" value={selectedCohort} disabled={!selectedProgram} onChange={e=>{setSelectedCohort(e.target.value);setSelectedStartup('')}}><option value="">Select a cohort</option>{cohorts.filter(item=>item.programId===selectedProgram).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
    <div className="field"><label htmlFor="portfolio-startup">Select Startup <span className="required-mark">*</span></label><select id="portfolio-startup" value={selectedStartup} disabled={!selectedCohort} onChange={e=>setSelectedStartup(e.target.value)}><option value="">Select a startup</option>{startups.filter(item=>item.cohortId===selectedCohort).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
    <div className="cohort-duration"><CalendarDays size={22}/><div><span>Cohort Duration</span><strong>{cohort?(cohort.startDate||'Not set')+' – '+(cohort.endDate||'Not set'):'Select a cohort'}</strong></div></div>
   </section>
-  <section className="panel portfolio-details">
+  <section className="panel portfolio-details" hidden={activeSection!=='program-details'}>
    <div className="portfolio-section-title"><ChartNoAxesCombined size={20}/><h2>Program Details &amp; Startup Profile</h2></div>
    <div className="portfolio-detail-columns">
-    <div className="portfolio-detail-column"><div className="portfolio-subtitle"><Rocket size={18}/><h3>Program Details</h3></div>
+    <div className="portfolio-detail-column" hidden={activeSection!=='program-details'}><div className="portfolio-subtitle"><Rocket size={18}/><h3>Program Details</h3></div>
      {program?<><div className="portfolio-info-row"><span>Program Name</span><strong>{program.name}</strong></div><div className="portfolio-info-row description"><span>Description</span><p>{program.description||'No description added yet.'}</p></div><div className="portfolio-dates"><div><span>Cohort Start</span><strong>{cohort?.startDate||'Not set'}</strong></div><div><span>Cohort End</span><strong>{cohort?.endDate||'Not set'}</strong></div></div></>:<EmptyState icon={FolderKanban} title="No program selected" description="Select a program above to view its description and cohort dates."/>}
     </div>
-    <div className="portfolio-detail-column startup-profile-column"><div className="portfolio-subtitle"><BriefcaseBusiness size={18}/><h3>Startup Profile</h3></div>
+    <div className="portfolio-detail-column startup-profile-column" hidden={activeSection!=='startup-profile'}><div className="portfolio-subtitle"><BriefcaseBusiness size={18}/><h3>Startup Profile</h3></div>
      {startup?<div className="portfolio-startup-profile">{startup.logo?<img src={startup.logo} alt={startup.name+' logo'}/>:<div className="portfolio-logo-placeholder"><Building2 size={28}/></div>}<div><h3>{startup.name}</h3><span>{startup.sector||'Sector not added'} · {cohort?.name||'Cohort not selected'}</span><p>{startup.description||'No description added yet.'}</p>{startup.website&&<a href={startup.website} target="_blank" rel="noreferrer">{startup.website} <ArrowUpRight size={13}/></a>}</div></div>:<EmptyState icon={BriefcaseBusiness} title="No startup selected" description="Select a cohort and startup to view its logo, website and profile."/>}
     </div>
    </div>
   </section>
-  <section className="panel portfolio-growth">
+  <section className="panel portfolio-growth" hidden={activeSection!=='business-growth'}>
    <div className="portfolio-section-title growth-title"><TrendingUp size={20}/><div><h2>Business Growth</h2><p>Track revenue performance and business growth of incubated startups.</p></div></div>
    {startup?<div className="growth-content"><div className="growth-metric-placeholder"><span>Revenue growth</span><strong>{startup.revenueGrowth||'Not added'}</strong><small>Growth percentage</small></div><div className="growth-metric-placeholder"><span>Current revenue</span><strong>{startup.currentRevenue||'Not added'}</strong><small>Latest reported revenue</small></div><div className="growth-metric-placeholder"><span>Previous revenue</span><strong>{startup.previousRevenue||'Not added'}</strong><small>Previous reporting period</small></div><div className="growth-chart-placeholder"><ChartNoAxesCombined size={25}/><strong>Revenue growth chart</strong><p>Revenue history will appear here when data is available.</p></div></div>:<EmptyState icon={TrendingUp} title="Business growth data will appear here" description="Select a startup to view revenue growth, current revenue, previous revenue and performance trends."/>}
   </section>
-  <section className="panel portfolio-connections">
+  <section className="panel portfolio-connections" hidden={activeSection!=='industry-market-connect'}>
    <div className="portfolio-section-title connections-title"><Handshake size={20}/><div><h2>Industry Connect &amp; Market Connect</h2><p>Showcase industry collaborations, market linkages and strategic connections.</p></div></div>
    {startup?<div className="connection-columns"><div><h3>Industry Connect</h3>{startup.industryConnections?.length?startup.industryConnections.map((name,i)=><div className="connection-row" key={i}><Building2 size={16}/>{name}</div>):<p className="connection-muted">No industry connections added yet.</p>}</div><div><h3>Market Connect</h3>{startup.marketConnections?.length?startup.marketConnections.map((name,i)=><div className="connection-row" key={i}><Handshake size={16}/>{name}</div>):<p className="connection-muted">No market connections added yet.</p>}</div><div><h3>Connected Organisations</h3>{startup.connectedOrganisations?.length?startup.connectedOrganisations.map((name,i)=><span className="organisation-chip" key={i}>{name}</span>):<p className="connection-muted">No connected organisations added yet.</p>}</div></div>:<EmptyState icon={Handshake} title="No connections to display" description="Select a startup to view its industry partners, market connections and connected organisations."/>}
   </section>
-  <section className="panel success-portfolio">
+  <section className="panel success-portfolio" hidden={activeSection!=='success-portfolio'}>
    <div className="success-heading"><div><span className="success-icon"><TrendingUp size={20}/></span><div><h2>Success Portfolio</h2><p>Startups with funding achievements and investor support.</p></div></div></div>
    {successStartups.length?<div className="success-startup-grid">{successStartups.map(item=><article className="success-startup-card" key={item.id}><div className="success-startup-head">{item.logo?<img src={item.logo} alt={item.name+' logo'}/>:<div className="portfolio-logo-placeholder"><Building2 size={23}/></div>}<div><h3>{item.name}</h3><span>{item.sector||'Sector not added'}</span></div></div><div className="success-metrics"><div><Wallet size={17}/><span>Funds Raised</span><strong>{item.fundsRaised||'Not disclosed'}</strong></div><div><Users size={17}/><span>Investors</span><strong>{item.investors?.length?item.investors.join(', '):'Not added'}</strong></div></div></article>)}</div>:<EmptyState icon={TrendingUp} title="No success stories added yet" description="Funding achievements and investor details will appear here when startup records are available."/>}
   </section>
-  <section className="panel exit-portfolio">
+  <section className="panel exit-portfolio" hidden={activeSection!=='exit-portfolio'}>
    <div className="portfolio-section-title exit-title"><ArrowUpRight size={20}/><div><h2>Exit Portfolio</h2><p>Showcase startups that have successfully exited and their investment outcomes.</p></div></div>
    {startup?<div className="exit-metrics-grid"><div className="exit-startup-name">{startup.logo?<img src={startup.logo} alt={startup.name+' logo'}/>:<div className="portfolio-logo-placeholder"><Building2 size={25}/></div>}<strong>{startup.name}</strong>{startup.website&&<a href={startup.website} target="_blank" rel="noreferrer">Website <ArrowUpRight size={12}/></a>}</div><div className="exit-metric"><span>Investment Amount</span><strong>{startup.investmentAmount||'Not added'}</strong></div><div className="exit-metric"><span>Exit Amount</span><strong>{startup.exitAmount||'Not added'}</strong></div><div className="exit-metric"><span>ROI</span><strong>{startup.roi||'Not added'}</strong></div><div className="exit-metric"><span>Growth of Investment</span><strong>{startup.investmentGrowth||'Not added'}</strong></div><div className="exit-metric"><span>Exit Type</span><strong>{startup.exitType||'Not added'}</strong></div></div>:<EmptyState icon={Target} title="No exit records available" description="Select a startup to view its investment amount, exit amount, ROI, investment growth and exit type."/>}
   </section>
