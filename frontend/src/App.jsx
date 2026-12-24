@@ -468,6 +468,8 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  const [section,setSection]=useState(initialSection);
  useEffect(()=>setSection(initialSection),[initialSection]);
  const [saving,setSaving]=useState(false);
+ const [savedProfile,setSavedProfile]=useState(null);
+ const [showSavedProfile,setShowSavedProfile]=useState(false);
  const formRef=useRef(null);
  useEffect(()=>{
   const token=sessionStorage.getItem('access_token');
@@ -479,7 +481,9 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     return response.json();
    })
    .then(profile=>{
-    if(!profile||!formRef.current) return;
+    if(!profile) return;
+    setSavedProfile(profile);
+    if(!formRef.current) return;
     const form=formRef.current;
     const set=(name,value)=>{const field=form.elements.namedItem(name);if(field&&value!=null)field.value=value;};
     set('incubatorName',profile.incubator_name);
@@ -490,6 +494,8 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     const address=(profile.address||'').split(' | ');
     set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);
     set('website',profile.website);set('linkedin',profile.linkedin_url);set('mission',profile.mission);
+    set('contactPerson',profile.contact_person);set('contactEmail',profile.contact_email);set('contactPhone',profile.contact_phone);
+    set('supportEmail',profile.support_email);set('supportPhone',profile.support_phone);set('supportDetails',profile.support_details);
     const vision=(profile.vision||'').split(' | ');set('vision',vision[0]);set('purpose',vision[1]);
     const domains=(profile.domains||'').split(' | ');set('domain',domains[0]);set('programList',domains[1]);set('servicesList',domains[2]);
    })
@@ -514,7 +520,9 @@ function ProfilePanel({onNotify,initialSection='basic'}){
    mission:value('mission'),
    vision:[value('vision'),value('purpose')].filter(Boolean).join(' | '),
    domains:[value('domain'),value('programList'),value('servicesList')].filter(Boolean).join(' | '),
-   linkedin_url:value('linkedin')
+   linkedin_url:value('linkedin'),
+   contact_person:value('contactPerson'),contact_email:value('contactEmail'),contact_phone:value('contactPhone'),
+   support_email:value('supportEmail'),support_phone:value('supportPhone'),support_details:value('supportDetails')
   };
   setSaving(true);
   try{
@@ -525,12 +533,15 @@ function ProfilePanel({onNotify,initialSection='basic'}){
    const response=await fetch(`${API_BASE_URL}/incubator/profile`,{method,headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(payload)});
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(result.detail||'Profile could not be saved.');
+   setSavedProfile(result);
    const picture=form.elements.namedItem('companyPicture')?.files?.[0];
    if(picture){
     const imageData=new FormData();imageData.append('image',picture);
     const imageResponse=await fetch(`${API_BASE_URL}/incubator/profile/image`,{method:'POST',headers,body:imageData});
     const imageResult=await imageResponse.json().catch(()=>({}));
     if(!imageResponse.ok)throw new Error(imageResult.detail||'Profile saved, but image upload failed.');
+    const refreshed=await fetch(`${API_BASE_URL}/incubator/profile`,{headers});
+    if(refreshed.ok)setSavedProfile(await refreshed.json());
     onNotify('Incubator profile and company image saved successfully.');
    }else onNotify(method==='POST'?'Incubator profile created successfully.':'Incubator profile updated successfully.');
   }catch(error){onNotify(error.message||'Unable to save the profile.');}
@@ -539,9 +550,10 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  return <div className="profile-layout"><div className="panel profile-main">
   <div className="profile-banner"><div className="profile-brand">I</div><div><h2>Incubator profile</h2><p>Complete your incubator information and add your team.</p></div></div>
   <div className="profile-section-tabs" role="tablist" aria-label="Incubator profile sections">
-   {[{id:'basic',label:'Basic Information',icon:Building2},{id:'team',label:'Team & Leadership',icon:Users},{id:'board',label:'Board of Advisors',icon:GraduationCap},{id:'details',label:'Profiles in Detail',icon:IdCard}].map(item=>{const Icon=item.icon;return <button type="button" role="tab" aria-selected={section===item.id} key={item.id} className={section===item.id?'selected':''} onClick={()=>setSection(item.id)}><Icon size={16}/>{item.label}</button>})}
+   <button type="button" role="tab" aria-selected={showSavedProfile} className={showSavedProfile?'selected':''} onClick={()=>setShowSavedProfile(true)}><Eye size={16}/>View Profile</button>
+   {[{id:'basic',label:'Basic Information',icon:Building2},{id:'team',label:'Team & Leadership',icon:Users},{id:'board',label:'Board of Advisors',icon:GraduationCap},{id:'details',label:'Profiles in Detail',icon:IdCard}].map(item=>{const Icon=item.icon;return <button type="button" role="tab" aria-selected={section===item.id} key={item.id} className={section===item.id?'selected':''} onClick={()=>{setShowSavedProfile(false);setSection(item.id)}}><Icon size={16}/>{item.label}</button>})}
   </div>
-  <form ref={formRef} className="profile-fields incubator-profile-form" onSubmit={e=>e.preventDefault()}>
+  {showSavedProfile ? <SavedIncubatorProfile profile={savedProfile}/> : <form ref={formRef} className="profile-fields incubator-profile-form" onSubmit={e=>e.preventDefault()}>
    <section data-profile-section="basic" hidden={section!=='basic'}><h3>Basic information</h3><div className="form-grid">
     <div className="field"><label>Incubator name <span className="required-mark">*</span></label><input required name="incubatorName" placeholder="Enter incubator name"/></div>
     <div className="field"><label>Organisation name <span className="required-mark">*</span></label><input required name="organisationName" placeholder="Enter registered organisation name"/></div>
@@ -597,10 +609,34 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     </div>
    </section>
    <div className="profile-save"><span>{section==='basic'?'* Required fields must be completed. Social media links other than LinkedIn are optional.':'* Complete all required fields in Basic Information and Profiles in Detail before saving. Team and advisor storage will be connected separately.'}</span><button className="btn primary" type="button" onClick={saveProfile} disabled={saving}>{saving?'Saving...':'Save incubator profile'}</button></div>
-  </form>
+  </form>}
  </div>
  <div className="profile-side"><div className="panel"><div className="panel-heading"><h2>Profile completion</h2><strong>0%</strong></div><div className="progress"><i className="blue" style={{width:'0%'}}/></div><p className="muted">Complete the required information to build your incubator profile.</p><p className="completion pending">○ Basic information</p><p className="completion pending">○ Team & Leadership</p><p className="completion pending">○ Board of Advisors</p></div><div className="panel tip"><Sparkles size={19}/><strong>Make your profile stand out</strong><p>Add accurate organisation, office and team details so startups can discover and understand your incubator.</p></div></div></div>
 }
+
+function SavedIncubatorProfile({profile}){
+ if(!profile)return <div className="profile-fields"><div className="team-empty"><Building2 size={20}/><span>No saved profile found yet. Complete the form and select Save incubator profile.</span></div></div>;
+ const parts=value=>(value||'').split(' | ').filter(Boolean);
+ const association=parts(profile.association), address=parts(profile.address), vision=parts(profile.vision), domains=parts(profile.domains);
+ const rows=[
+  ['Incubator name',profile.incubator_name],['Organisation name',profile.organization_name],
+  ['Association',association[0]],['Accreditation',association[1]],['Incubator type',profile.incubator_type],
+  ['Office information',address[0]],['Address',address[1]||address[0]],['Google Maps',address[2]],
+  ['Website',profile.website],['LinkedIn',profile.linkedin_url],
+  ['Mission',profile.mission],['Vision',vision[0]],['Purpose',vision[1]],
+  ['Domain',domains[0]],['Programs',domains[1]],['Services',domains[2]],
+  ['Contact person',profile.contact_person],['Contact email',profile.contact_email],['Contact phone',profile.contact_phone],
+  ['Support email',profile.support_email],['Support phone',profile.support_phone],['Support details',profile.support_details]
+ ];
+ return <div className="profile-fields saved-incubator-profile">
+  <div className="saved-profile-heading"><div><span className="eyebrow">SAVED INFORMATION</span><h3>{profile.incubator_name}</h3><p>{profile.organization_name}</p></div>{profile.image_url&&<img src={profile.image_url.startsWith('http')?profile.image_url:API_BASE_URL+profile.image_url} alt="Incubator logo"/>}</div>
+  {['Basic information','Office and contact','Mission and focus','Support'].map((group,index)=>{
+   const slices=[[0,5],[5,10],[10,16],[16,22]][index];
+   return <section className="saved-profile-section" key={group}><h3>{group}</h3><div className="saved-profile-grid">{rows.slice(...slices).map(([label,value])=><div className="saved-profile-item" key={label}><small>{label}</small><p>{value||'Not provided'}</p></div>)}</div></section>;
+  })}
+ </div>;
+}
+
 function TeamGroup({title,description,roles}){
  const empty={name:"",email:"",phone:"",designation:"",role:roles[0]||"",customRole:"",experience:"",linkedin:"",photo:""};
  const [draft,setDraft]=useState(empty);const [members,setMembers]=useState([]);const [showForm,setShowForm]=useState(false);
