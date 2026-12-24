@@ -408,7 +408,7 @@ function PortfolioPage({initialSection='program-details'}){
     <span style={{opacity:activeSection===key?1:.65,fontSize:11}}>{String(index+1).padStart(2,'0')}</span>{label}
    </button>)}
   </section>
-  <section className="panel portfolio-details" hidden={activeSection!=='program-details'}>
+  <section className="panel portfolio-details" hidden={activeSection!=='program-details'&&activeSection!=='startup-profile'}>
    <div className="portfolio-section-title"><ChartNoAxesCombined size={20}/><h2>Program Details &amp; Startup Profile</h2></div>
    <div className="portfolio-detail-columns">
     <div className="portfolio-detail-column" hidden={activeSection!=='program-details'}><div className="portfolio-subtitle"><Rocket size={18}/><h3>Program Details</h3></div>
