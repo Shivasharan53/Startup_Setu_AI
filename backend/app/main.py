@@ -70,6 +70,10 @@ def create_password_reset_table():
         "support_email": "VARCHAR(255)",
         "support_phone": "VARCHAR(50)",
         "support_details": "TEXT",
+        "instagram_url": "VARCHAR(255)",
+        "facebook_url": "VARCHAR(255)",
+        "youtube_url": "VARCHAR(255)",
+        "twitter_url": "VARCHAR(255)",
     }
     with engine.begin() as connection:
         for name, sql_type in additions.items():
