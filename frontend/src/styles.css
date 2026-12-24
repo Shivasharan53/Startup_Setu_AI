@@ -2091,3 +2091,13 @@ a:focus-visible {
 }
 
 .auth-forgot-link{display:inline-flex;align-self:flex-end;background:none;border:0;color:#315b91;font:600 13px inherit;cursor:pointer;padding:2px 0;margin-top:2px}.auth-forgot-link:hover{text-decoration:underline}.auth-success{color:#167447;background:#eaf7ef;border:1px solid #c9ead5;border-radius:9px;padding:10px 12px;font-size:13px;margin:0}
+
+
+/* Keep the authentication layout level and consistently aligned */
+.auth-shell{width:100%;min-height:100vh;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;}
+.auth-left,.auth-right,.auth-card{transform:none!important;rotate:none!important;}
+.auth-right{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;padding:36px clamp(18px,4vw,56px);}
+.auth-card{width:min(100%,460px);margin:0 auto;align-self:center;}
+.auth-form,.auth-heading,.auth-tabs{width:100%;}
+.auth-form .field,.auth-form .field input,.password-field,.captcha-row{max-width:100%;}
+@media(max-width:850px){.auth-shell{grid-template-columns:minmax(0,1fr);}.auth-right{min-height:100vh;padding:24px 16px;}.auth-card{width:min(100%,460px);}}
