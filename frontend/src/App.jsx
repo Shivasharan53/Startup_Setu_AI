@@ -562,7 +562,27 @@ function ProfilePanel({onNotify,initialSection='basic'}){
   ]:[];
   return Math.round(fields.filter(value=>String(value||'').trim()).length/16*100);
  })();
- const editSavedProfile=()=>{if(!formRef.current)return;const form=formRef.current;const set=(name,value)=>{const field=form.elements.namedItem(name);if(field&&value!=null)field.value=value;};set('incubatorName',savedProfile?.incubator_name);set('organisationName',savedProfile?.organization_name);const association=(savedProfile?.association||'').split(' | ');set('associationName',association[0]);set('accreditationDetails',association[1]);set('incubatorType',savedProfile?.incubator_type);const address=(savedProfile?.address||'').split(' | ');set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);set('website',savedProfile?.website);set('linkedin',savedProfile?.linkedin_url);set('mission',savedProfile?.mission);set('contactPerson',savedProfile?.contact_person);set('contactEmail',savedProfile?.contact_email);set('contactPhone',savedProfile?.contact_phone);set('supportEmail',savedProfile?.support_email);set('supportPhone',savedProfile?.support_phone);set('supportDetails',savedProfile?.support_details);const vision=(savedProfile?.vision||'').split(' | ');set('vision',vision[0]);set('purpose',vision[1]);const domains=(savedProfile?.domains||'').split(' | ');set('domain',domains[0]);set('programList',domains[1]);set('servicesList',domains[2]);setSection('basic');setShowSavedProfile(false);};
+ const editSavedProfile=()=>{setSection('basic');setShowSavedProfile(false);};
+ useEffect(()=>{
+  if(showSavedProfile||!savedProfile||!formRef.current)return;
+  const form=formRef.current;
+  const set=(name,value)=>{const field=form.elements.namedItem(name);if(field&&value!=null)field.value=value;};
+  set('incubatorName',savedProfile.incubator_name);
+  set('organisationName',savedProfile.organization_name);
+  const association=(savedProfile.association||'').split(' | ');
+  set('associationName',association[0]);set('accreditationDetails',association[1]);
+  set('incubatorType',savedProfile.incubator_type);
+  const address=(savedProfile.address||'').split(' | ');
+  set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);
+  set('website',savedProfile.website);set('linkedin',savedProfile.linkedin_url);
+  set('mission',savedProfile.mission);
+  const vision=(savedProfile.vision||'').split(' | ');
+  set('vision',vision[0]);set('purpose',vision[1]);
+  const domains=(savedProfile.domains||'').split(' | ');
+  set('domain',domains[0]);set('programList',domains[1]);set('servicesList',domains[2]);
+  set('contactPerson',savedProfile.contact_person);set('contactEmail',savedProfile.contact_email);set('contactPhone',savedProfile.contact_phone);
+  set('supportEmail',savedProfile.support_email);set('supportPhone',savedProfile.support_phone);set('supportDetails',savedProfile.support_details);
+ },[showSavedProfile,savedProfile]);
  const deleteProfile=async()=>{if(!savedProfile?.id)return;if(!window.confirm('Delete your incubator profile? This action cannot be undone.'))return;const token=sessionStorage.getItem('access_token');try{const response=await fetch(`${API_BASE_URL}/incubator/profile`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.detail||'Could not delete the profile.');setSavedProfile(null);setShowSavedProfile(false);if(formRef.current)formRef.current.reset();onNotify('Incubator profile deleted successfully.');}catch(error){onNotify(error.message||'Unable to delete the profile.');}};
  return <div className="profile-layout"><div className="panel profile-main">
   <div className="profile-banner"><div className="profile-brand">I</div><div className="profile-banner-copy"><h2>Incubator profile</h2><p>Manage your incubator information, leadership and support details.</p></div><button type="button" className="btn secondary profile-view-button" onClick={()=>setShowSavedProfile(true)}><Eye size={16}/> View Profile</button></div>
