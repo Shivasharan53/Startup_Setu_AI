@@ -497,7 +497,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     set('associationName',association[0]);set('accreditationDetails',association[1]);
     set('incubatorType',profile.incubator_type);
     const address=(profile.address||'').split(' | ');
-    set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);
+    set('officeInformation',profile.office_information||address[0]);set('address',profile.current_address||address[1]||address[0]);set('pincode',profile.pincode);set('country',profile.country||'India');set('city',profile.city);set('state',profile.state);set('googleMaps',profile.google_maps_url||address[2]);
     set('website',profile.website);set('linkedin',profile.linkedin_url);set('instagram',profile.instagram_url);set('facebook',profile.facebook_url);set('youtube',profile.youtube_url);set('twitter',profile.twitter_url);set('mission',profile.mission);
     set('contactPerson',profile.contact_person);set('contactEmail',profile.contact_email);set('contactPhone',profile.contact_phone);
     set('supportEmail',profile.support_email);set('supportPhone',profile.support_phone);set('supportDetails',profile.support_details);
@@ -509,7 +509,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  const saveProfile=async e=>{
   const form=e.currentTarget.closest('form');
   const fd=new FormData(form);
-  const required=['incubatorName','organisationName','associationName','accreditationDetails','incubatorType','website','address','googleMaps','linkedin','mission','vision','purpose','domain','programList','servicesList','contactPerson','contactEmail','contactPhone','supportEmail','supportPhone','supportDetails'];
+  const required=['incubatorName','organisationName','associationName','accreditationDetails','incubatorType','website','address','pincode','country','city','state','googleMaps','linkedin','mission','vision','purpose','domain','programList','servicesList','contactPerson','contactEmail','contactPhone','supportEmail','supportPhone','supportDetails'];
   const missing=required.find(name=>!String(fd.get(name)||'').trim());
   if(missing){setSection(['incubatorName','organisationName','associationName','accreditationDetails','incubatorType','website','address','googleMaps','linkedin'].includes(missing)?'basic':'details');onNotify('Please complete all required profile fields before saving.');return;}
   const token=sessionStorage.getItem('access_token');
@@ -521,7 +521,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
    association:[value('associationName'),value('accreditationDetails')].filter(Boolean).join(' | '),
    incubator_type:value('incubatorType'),
    website:value('website'),
-   address:[value('officeInformation'),value('address'),value('googleMaps')].filter(Boolean).join(' | '),
+   address:value('address'),office_information:value('officeInformation'),current_address:value('address'),pincode:value('pincode'),country:value('country'),city:value('city'),state:value('state'),google_maps_url:value('googleMaps'),
    mission:value('mission'),
    vision:[value('vision'),value('purpose')].filter(Boolean).join(' | '),
    domains:[value('domain'),value('programList'),value('servicesList')].filter(Boolean).join(' | '),
@@ -560,7 +560,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  const domainParts=splitSaved(savedProfile?.domains);
  const basicFields=savedProfile?[
   savedProfile.incubator_name,savedProfile.organization_name,associationParts[0],associationParts[1],
-  savedProfile.incubator_type,addressParts[0],savedProfile.website,addressParts[1],addressParts[2],
+  savedProfile.incubator_type,savedProfile.office_information||addressParts[0],savedProfile.website,savedProfile.current_address||addressParts[1]||addressParts[0],savedProfile.pincode,savedProfile.country,savedProfile.city,savedProfile.state,savedProfile.google_maps_url||addressParts[2],
   savedProfile.linkedin_url
  ]:[];
  const detailFields=savedProfile?[savedProfile.mission,visionParts[0],visionParts[1],domainParts[0],domainParts[1],domainParts[2]]:[];
@@ -584,7 +584,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
   set('associationName',association[0]);set('accreditationDetails',association[1]);
   set('incubatorType',savedProfile.incubator_type);
   const address=(savedProfile.address||'').split(' | ');
-  set('officeInformation',address[0]);set('address',address[1]||address[0]);set('googleMaps',address[2]);
+  set('officeInformation',savedProfile.office_information||address[0]);set('address',savedProfile.current_address||address[1]||address[0]);set('pincode',savedProfile.pincode);set('country',savedProfile.country||'India');set('city',savedProfile.city);set('state',savedProfile.state);set('googleMaps',savedProfile.google_maps_url||address[2]);
   set('website',savedProfile.website);set('linkedin',savedProfile.linkedin_url);set('instagram',savedProfile.instagram_url);set('facebook',savedProfile.facebook_url);set('youtube',savedProfile.youtube_url);set('twitter',savedProfile.twitter_url);
   set('mission',savedProfile.mission);
   const vision=(savedProfile.vision||'').split(' | ');
@@ -621,7 +621,11 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     <div className="field full"><label>Office information <span className="required-mark">*</span></label><textarea required name="officeInformation" placeholder="Describe your office facilities, workspace and infrastructure."/></div>
     <div className="field"><label>Company picture / Logo <span className="muted">(PNG, JPG or WebP (max 5 MB))</span></label><input name="companyPicture" type="file" accept="image/*"/></div>
     <div className="field"><label>Website <span className="required-mark">*</span></label><input required name="website" type="url" placeholder="https://yourorganisation.org"/></div>
-    <div className="field full"><label>Address <span className="required-mark">*</span></label><textarea required name="address" placeholder="Enter the complete office address."/></div>
+    <div className="field full"><label>Current Address <span className="required-mark">*</span></label><input required name="address" placeholder="Enter current address"/></div>
+    <div className="field"><label>Pincode <span className="required-mark">*</span></label><input required name="pincode" inputMode="numeric" pattern="[0-9]{6}" maxLength="6" placeholder="Enter 6-digit pincode"/></div>
+    <div className="field"><label>Country <span className="required-mark">*</span></label><select required name="country" defaultValue="India"><option value="India">India</option><option>Australia</option><option>Canada</option><option>Singapore</option><option>United Arab Emirates</option><option>United Kingdom</option><option>United States</option><option>Other</option></select></div>
+    <div className="field"><label>City <span className="required-mark">*</span></label><input required name="city" placeholder="Enter city"/></div>
+    <div className="field"><label>State <span className="required-mark">*</span></label><select required name="state" defaultValue=""><option value="" disabled>Select state</option>{['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'].map(state=><option key={state}>{state}</option>)}</select></div>
     <div className="field full"><label>Google Maps link <span className="required-mark">*</span></label><input required name="googleMaps" type="url" placeholder="Paste your Google Maps location link."/></div>
    </div>
    <h3>Social media links</h3><p className="profile-section-help">LinkedIn is required. Other social media links are optional.</p><div className="form-grid">
@@ -677,7 +681,7 @@ function SavedIncubatorProfile({profile}){
  const rows=[
   ['Incubator name',profile.incubator_name],['Organisation name',profile.organization_name],
   ['Association',association[0]],['Accreditation',association[1]],['Incubator type',profile.incubator_type],
-  ['Office information',address[0]],['Address',address[1]||address[0]],['Google Maps',address[2]],
+  ['Office information',profile.office_information||address[0]],['Current Address',profile.current_address||address[1]||address[0]],['Pincode',profile.pincode],['Country',profile.country],['City',profile.city],['State',profile.state],['Google Maps',profile.google_maps_url||address[2]],
   ['Website',profile.website],['LinkedIn',profile.linkedin_url],['Instagram',profile.instagram_url],['Facebook',profile.facebook_url],['YouTube',profile.youtube_url],['X (Twitter)',profile.twitter_url],
   ['Mission',profile.mission],['Vision',vision[0]],['Purpose',vision[1]],
   ['Domain',domains[0]],['Programs',domains[1]],['Services',domains[2]],
@@ -687,7 +691,7 @@ function SavedIncubatorProfile({profile}){
  return <div className="profile-fields saved-incubator-profile">
   <div className="saved-profile-heading"><div><span className="eyebrow">SAVED INFORMATION</span><h3>{profile.incubator_name}</h3><p>{profile.organization_name}</p></div>{profile.image_url&&<img src={profile.image_url.startsWith('http')?profile.image_url:API_BASE_URL+profile.image_url} alt="Incubator logo"/>}</div>
   {['Basic information','Office and contact','Mission and focus','Support'].map((group,index)=>{
-   const slices=[[0,5],[5,14],[14,20],[20,26]][index];
+   const slices=[[0,5],[5,16],[16,22],[22,28]][index];
    return <section className="saved-profile-section" key={group}><h3>{group}</h3><div className="saved-profile-grid">{rows.slice(...slices).map(([label,value])=><div className="saved-profile-item" key={label}><small>{label}</small><p>{value||'Not provided'}</p></div>)}</div></section>;
   })}
  </div>;
