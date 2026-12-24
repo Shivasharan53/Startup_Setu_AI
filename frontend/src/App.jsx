@@ -567,16 +567,12 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  const supportFields=savedProfile?[savedProfile.contact_person,savedProfile.contact_email,savedProfile.contact_phone,savedProfile.support_email,savedProfile.support_phone,savedProfile.support_details]:[];
  const hasAll=values=>values.length>0&&values.every(value=>String(value||'').trim());
  const completionSections=[
-  {label:'Basic information & office details',complete:hasAll(basicFields)},
-  {label:'Company logo',complete:Boolean(savedProfile?.image_url)},
-  {label:'Social media links',complete:Boolean(savedProfile?.linkedin_url||savedProfile?.instagram_url||savedProfile?.facebook_url||savedProfile?.youtube_url||savedProfile?.twitter_url)},
-  {label:'Incubator leadership',complete:peopleCounts.leadership>0},
-  {label:'Managing team',complete:peopleCounts.managing_team>0},
-  {label:'Board of advisors',complete:peopleCounts.board_advisor>0},
-  {label:'Profiles in detail',complete:hasAll(detailFields)},
-  {label:'Contact & support information',complete:hasAll(supportFields)}
+  {label:'Basic Information',complete:hasAll(basicFields)&&Boolean(savedProfile?.image_url)},
+  {label:'Team and leadership',complete:peopleCounts.leadership>0&&peopleCounts.managing_team>0},
+  {label:'Board of Advisors',complete:peopleCounts.board_advisor>0},
+  {label:'Profile in detail',complete:hasAll([...detailFields,...supportFields])}
  ];
- const profileCompletion=Math.round(completionSections.filter(item=>item.complete).length/completionSections.length*100);
+ const profileCompletion=Math.round(completionSections.filter(item=>item.complete).length/4*100);
  const editSavedProfile=()=>{setSection('basic');setShowSavedProfile(false);};
  useEffect(()=>{
   if(showSavedProfile||!savedProfile||!formRef.current)return;
