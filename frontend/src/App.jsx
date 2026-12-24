@@ -545,7 +545,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     const refreshed=await fetch(`${API_BASE_URL}/incubator/profile`,{headers});
     if(refreshed.ok)setSavedProfile(await refreshed.json());
     onNotify('Incubator profile and company image saved successfully.');
-   }else onNotify(method==='POST'?'Incubator profile created successfully.':'Incubator profile updated successfully.');
+   }else onNotify(missingGroup?'Basic profile saved. Now add at least one person to Leadership, Managing Team and Board of Advisors, then save again.':method==='POST'?'Incubator profile created successfully.':'Incubator profile updated successfully.');
   }catch(error){onNotify(error.message||'Unable to save the profile.');}
   finally{setSaving(false);}
  };
