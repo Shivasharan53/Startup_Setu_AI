@@ -469,6 +469,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  useEffect(()=>setSection(initialSection),[initialSection]);
  const [saving,setSaving]=useState(false);
  const [savedProfile,setSavedProfile]=useState(null);
+ const [peopleCounts,setPeopleCounts]=useState({leadership:0,managing_team:0,board_advisor:0});
  const [showSavedProfile,setShowSavedProfile]=useState(false);
  const formRef=useRef(null);
  useEffect(()=>{
@@ -611,7 +612,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     <div className="field"><label>YouTube</label><input type="url" name="youtube" placeholder="https://www.youtube.com/..."/></div>
     <div className="field"><label>X (Twitter)</label><input type="url" name="twitter" placeholder="https://x.com/..."/></div>
    </div></section>
-   <section data-profile-section="team" hidden={section!=='team'}><h3>Team &amp; Leadership</h3><p className="profile-section-help">Introduce the people who lead and manage your incubator.</p><TeamGroup title="Incubator Leadership" description="Add your CEO, director, manager or head of incubator." roles={["CEO","Director","Manager","Head of Incubator","Other"]}/><TeamGroup title="Managing Team" description="Add the people responsible for daily operations and programmes." roles={["Program Manager","Operations Manager","Community Manager","Finance Manager","Other"]}/></section>
+   <section data-profile-section="team" hidden={section!=='team'}><h3>Team &amp; Leadership</h3><p className="profile-section-help">Introduce the people who lead and manage your incubator.</p><TeamGroup groupKey="leadership" onCountChange={count=>setPeopleCounts(current=>({...current,leadership:count}))} title="Incubator Leadership" description="Add your CEO, director, manager or head of incubator." roles={["CEO","Director","Manager","Head of Incubator","Other"]}/><TeamGroup groupKey="managing_team" onCountChange={count=>setPeopleCounts(current=>({...current,managing_team:count}))} title="Managing Team" description="Add the people responsible for daily operations and programmes." roles={["Program Manager","Operations Manager","Community Manager","Finance Manager","Other"]}/></section>
    <section data-profile-section="board" hidden={section!=='board'}><h3>Board of Advisors</h3><p className="profile-section-help">Add experienced professionals who provide strategic guidance to your incubator.</p><TeamGroup title="Board of Advisors" description="Add chairpersons, industry experts and academic advisors." roles={["Chairperson","Advisor","Industry Expert","Academic Advisor","Other"]}/></section>
    <section data-profile-section="details" hidden={section!=='details'}>
     <h3>Profiles in Detail</h3>
@@ -673,30 +674,30 @@ function SavedIncubatorProfile({profile}){
  </div>;
 }
 
-function TeamGroup({title,description,roles}){
+function TeamGroup({title,description,roles,groupKey,onCountChange}){
  const empty={name:"",email:"",phone:"",designation:"",role:roles[0]||"",customRole:"",experience:"",linkedin:"",photo:""};
- const [draft,setDraft]=useState(empty);const [members,setMembers]=useState([]);const [showForm,setShowForm]=useState(false);
+ const [draft,setDraft]=useState(empty),[members,setMembers]=useState([]),[showForm,setShowForm]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false);
+ const token=sessionStorage.getItem('access_token');
+ useEffect(()=>{let active=true;fetch(`${API_BASE_URL}/incubator/profile/people`,{headers:{Authorization:`Bearer ${token}`}}).then(async r=>{if(!r.ok)throw new Error('Could not load saved team details.');return r.json()}).then(data=>{if(active){const list=data.filter(p=>p.group_key===groupKey);setMembers(list);onCountChange(list.length)}}).catch(()=>{if(active)onCountChange(0)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[groupKey]);
  const update=(key,value)=>setDraft(current=>({...current,[key]:value}));
  const updateRole=value=>setDraft(current=>({...current,role:value,customRole:""}));
- const updatePhoto=e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>update("photo",reader.result);reader.readAsDataURL(file)};
- const requiredValues=[draft.name,draft.email,draft.phone,draft.designation,draft.role,draft.experience,draft.linkedin,draft.photo];
- const ready=requiredValues.every(value=>String(value).trim().length>0)&&(draft.role!=="Other"||draft.customRole.trim().length>0);
- const add=()=>{if(!ready)return;const member={...draft,role:draft.role==="Other"?draft.customRole.trim():draft.role,id:Date.now()};setMembers(current=>[...current,member]);setDraft(empty);setShowForm(false)};
- return <section className="team-group">
-  <div className="team-group-head"><div><h4>{title}</h4><p>{description}</p></div><button type="button" className="btn secondary team-add-btn" onClick={()=>setShowForm(v=>!v)}><Plus size={15}/>{showForm?"Close":"Add Member"}</button></div>
-  {showForm&&<div className="team-member-editor"><div className="form-grid">
-   <div className="field"><label>Member photo <span className="required-mark">*</span></label><input type="file" accept="image/*" required onChange={updatePhoto}/>{draft.photo&&<img className="team-photo-preview" src={draft.photo} alt="Member photo preview"/>}</div>
-   <div className="field"><label>Full name <span className="required-mark">*</span></label><input required value={draft.name} onChange={e=>update("name",e.target.value)} placeholder="Enter the member's full name"/></div>
-   <div className="field"><label>Email address <span className="required-mark">*</span></label><input required type="email" value={draft.email} onChange={e=>update("email",e.target.value)} placeholder="name@example.com"/></div>
-   <div className="field"><label>Phone number <span className="required-mark">*</span></label><input required type="tel" value={draft.phone} onChange={e=>update("phone",e.target.value)} placeholder="Enter phone number"/></div>
-   <div className="field"><label>Designation <span className="required-mark">*</span></label><input required value={draft.designation} onChange={e=>update("designation",e.target.value)} placeholder="Enter designation"/></div>
-   <div className="field"><label>Role <span className="required-mark">*</span></label><select required value={draft.role} onChange={e=>updateRole(e.target.value)}>{roles.map(role=><option key={role} value={role}>{role}</option>)}</select></div>
-   {draft.role==="Other"&&<div className="field"><label>Enter role <span className="required-mark">*</span></label><input required value={draft.customRole} onChange={e=>update("customRole",e.target.value)} placeholder="Enter the member's role"/></div>}
-   <div className="field"><label>LinkedIn profile <span className="required-mark">*</span></label><input required type="url" value={draft.linkedin} onChange={e=>update("linkedin",e.target.value)} placeholder="https://www.linkedin.com/in/..."/></div>
-   <div className="field full"><label>Brief experience <span className="required-mark">*</span></label><textarea required value={draft.experience} onChange={e=>update("experience",e.target.value)} placeholder="Describe the member's experience, expertise and key achievements."/></div>
-  </div><div className="team-editor-actions"><span><span className="required-mark">*</span> All fields, including the member photo, are required.</span><button type="button" className="btn primary" onClick={add} disabled={!ready}>Add Member</button></div></div>}
-  {members.length===0?<div className="team-empty"><Users size={18}/><span>No members have been added yet.</span></div>:<div className="team-member-list">{members.map(member=><div className="team-member-row" key={member.id}><img className="team-member-photo" src={member.photo} alt={member.name}/><div className="team-member-info"><strong>{member.name}</strong><span>{member.designation} · {member.role}</span><span>{member.email} · {member.phone}</span><span><a href={member.linkedin} target="_blank" rel="noreferrer">View LinkedIn profile</a></span><p>{member.experience}</p></div><button type="button" className="team-remove" onClick={()=>setMembers(current=>current.filter(item=>item.id!==member.id))}>Remove</button></div>)}</div>}
- </section>
+ const updatePhoto=e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024){alert('Please choose an image under 5 MB.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>update("photo",reader.result);reader.readAsDataURL(file)};
+ const ready=[draft.name,draft.email,draft.phone,draft.designation,draft.role,draft.experience,draft.linkedin,draft.photo].every(v=>String(v).trim())&&(draft.role!=="Other"||draft.customRole.trim());
+ const add=async()=>{if(!ready)return;setSaving(true);try{const payload={group_key:groupKey,name:draft.name.trim(),email:draft.email.trim(),phone:draft.phone.trim(),designation:draft.designation.trim(),role:draft.role==="Other"?draft.customRole.trim():draft.role,experience:draft.experience.trim(),linkedin:draft.linkedin.trim(),photo:draft.photo};const r=await fetch(`${API_BASE_URL}/incubator/profile/people`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.detail||'Could not save this person.');setMembers(current=>{const next=[...current,data];onCountChange(next.length);return next});setDraft(empty);setShowForm(false)}catch(error){alert(error.message||'Could not save this person.')}finally{setSaving(false)}};
+ const remove=async id=>{if(!window.confirm('Remove this person from the profile?'))return;try{const r=await fetch(`${API_BASE_URL}/incubator/profile/people/${id}`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});if(!r.ok){const data=await r.json().catch(()=>({}));throw new Error(data.detail||'Could not remove this person.')}setMembers(current=>{const next=current.filter(p=>p.id!==id);onCountChange(next.length);return next})}catch(error){alert(error.message||'Could not remove this person.')}};
+ return <section className="team-group"><div className="team-group-head"><div><h4>{title} <span className="required-mark">*</span></h4><p>{description} Add at least one person. All fields are compulsory.</p></div><button type="button" className="btn secondary team-add-btn" onClick={()=>setShowForm(v=>!v)}><Plus size={15}/>{showForm?"Close":"Add Member"}</button></div>
+ {showForm&&<div className="team-member-editor"><div className="form-grid">
+ <div className="field"><label>Member photo *</label><input type="file" accept="image/*" required onChange={updatePhoto}/>{draft.photo&&<img className="team-photo-preview" src={draft.photo} alt="Member photo preview"/>}</div>
+ <div className="field"><label>Full name *</label><input required value={draft.name} onChange={e=>update("name",e.target.value)} placeholder="Full name"/></div>
+ <div className="field"><label>Email address *</label><input required type="email" value={draft.email} onChange={e=>update("email",e.target.value)} placeholder="name@example.com"/></div>
+ <div className="field"><label>Phone number *</label><input required type="tel" value={draft.phone} onChange={e=>update("phone",e.target.value)} placeholder="Phone number"/></div>
+ <div className="field"><label>Designation *</label><input required value={draft.designation} onChange={e=>update("designation",e.target.value)} placeholder="Designation"/></div>
+ <div className="field"><label>Role *</label><select required value={draft.role} onChange={e=>updateRole(e.target.value)}>{roles.map(role=><option key={role}>{role}</option>)}</select></div>
+ {draft.role==="Other"&&<div className="field"><label>Enter role *</label><input required value={draft.customRole} onChange={e=>update("customRole",e.target.value)} placeholder="Member role"/></div>}
+ <div className="field"><label>LinkedIn profile *</label><input required type="url" value={draft.linkedin} onChange={e=>update("linkedin",e.target.value)} placeholder="https://www.linkedin.com/in/..."/></div>
+ <div className="field full"><label>Brief experience *</label><textarea required value={draft.experience} onChange={e=>update("experience",e.target.value)} placeholder="Experience and expertise"/></div>
+ </div><div className="team-editor-actions"><span>* Every field and photo is compulsory. Image limit: 5 MB.</span><button type="button" className="btn primary" onClick={add} disabled={!ready||saving}>{saving?'Saving...':'Save Member'}</button></div></div>}
+ {loading?<div className="team-empty">Loading saved people...</div>:members.length===0?<div className="team-empty"><Users size={18}/><span>No people added yet. Add at least one to continue.</span></div>:<div className="team-member-list">{members.map(member=><div className="team-member-row" key={member.id}><img className="team-member-photo" src={member.photo} alt={member.name}/><div className="team-member-info"><strong>{member.name}</strong><span>{member.designation} · {member.role}</span><span>{member.email} · {member.phone}</span><span><a href={member.linkedin} target="_blank" rel="noreferrer">View LinkedIn profile</a></span><p>{member.experience}</p></div><button type="button" className="team-remove" onClick={()=>remove(member.id)}>Remove</button></div>)}</div>}</section>
 }
 function Field({label,placeholder}){return <div className="field"><label>{label}</label><input placeholder={placeholder}/></div>}
 function ProgramModal({onClose,onCreate}){
