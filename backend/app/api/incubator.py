@@ -97,6 +97,26 @@ def update_incubator_profile(
     return profile
 
 
+@router.delete("", status_code=status.HTTP_204_NO_CONTENT)
+def delete_incubator_profile(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    profile = (
+        db.query(IncubatorProfile)
+        .filter(IncubatorProfile.user_id == current_user.id)
+        .first()
+    )
+    if not profile:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Incubator profile not found.",
+        )
+    db.delete(profile)
+    db.commit()
+    return None
+
+
 @router.post("/image", response_model=IncubatorProfileResponse)
 async def upload_incubator_image(
     image: UploadFile = File(..., description="JPEG, PNG, or WebP image (max 5 MB)"),
