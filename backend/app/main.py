@@ -74,6 +74,13 @@ def create_password_reset_table():
         "facebook_url": "VARCHAR(255)",
         "youtube_url": "VARCHAR(255)",
         "twitter_url": "VARCHAR(255)",
+        "office_information": "TEXT",
+        "current_address": "TEXT",
+        "pincode": "VARCHAR(12)",
+        "country": "VARCHAR(100)",
+        "city": "VARCHAR(120)",
+        "state": "VARCHAR(120)",
+        "google_maps_url": "VARCHAR(500)",
     }
     with engine.begin() as connection:
         for name, sql_type in additions.items():
