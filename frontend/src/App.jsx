@@ -43,7 +43,7 @@ export default function App(){
  const [profileSection,setProfileSection]=useState('basic');
  const [programSection,setProgramSection]=useState('highlights');
  const [cohortSection,setCohortSection]=useState('applications');
- const [portfolioSection,setPortfolioSection]=useState('overview');
+ const [portfolioSection,setPortfolioSection]=useState('program-details');
  const [apps,setApps]=useState(initialApplications);
  const [toast,setToast]=useState('');
  const [modal,setModal]=useState(false);
@@ -404,7 +404,7 @@ function PortfolioPage({initialSection='program-details'}){
    <div className="cohort-duration"><CalendarDays size={22}/><div><span>Cohort Duration</span><strong>{cohort?(cohort.startDate||'Not set')+' – '+(cohort.endDate||'Not set'):'Select a cohort'}</strong></div></div>
   </section>
   <section className="portfolio-section-nav panel" aria-label="Portfolio sections" style={{display:'flex',flexWrap:'wrap',gap:10,padding:'16px',marginTop:16,borderRadius:16,background:'#fff',border:'1px solid #e7eaf0'}}>
-   {portfolioSections.map(([key,label],index)=><button type="button" key={key} className={activeSection===key?'selected':''} onClick={()=>setActiveSection(key)} aria-pressed={activeSection===key} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8,minHeight:42,padding:'10px 16px',borderRadius:10,border:activeSection===key?'1px solid #2457a6':'1px solid #dce3ed',background:activeSection===key?'#2457a6':'#f7f9fc',color:activeSection===key?'#fff':'#344054',fontWeight:600,fontSize:13,cursor:'pointer',boxShadow:activeSection===key?'0 3px 9px rgba(36,87,166,.16)':'none',transition:'all .18s ease'}}>
+   {portfolioSections.map(([key,label],index)=><button type="button" key={key} className={activeSection===key?'selected':''} onClick={()=>setActiveSection(key)} aria-pressed={activeSection===key} style={{display:'inline-flex',flex:'1 1 150px',alignItems:'center',justifyContent:'center',gap:8,minHeight:44,padding:'10px 14px',borderRadius:10,border:activeSection===key?'1px solid #2457a6':'1px solid #dce3ed',background:activeSection===key?'#2457a6':'#f7f9fc',color:activeSection===key?'#fff':'#344054',fontWeight:600,fontSize:13,cursor:'pointer',boxShadow:activeSection===key?'0 3px 9px rgba(36,87,166,.16)':'none',transition:'all .18s ease'}}>
     <span style={{opacity:activeSection===key?1:.65,fontSize:11}}></span>{label}
    </button>)}
   </section>
