@@ -397,12 +397,16 @@ function PortfolioPage({initialSection='program-details'}){
  const EmptyState=({icon:Icon,title,description})=><div className="portfolio-empty"><Icon size={25}/><strong>{title}</strong><p>{description}</p></div>;
  return <div className="page-content module-page portfolio-page">
   <section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Portfolio</h1><p>Showcase your programs, cohorts, startups, growth, industry connections and exit outcomes.</p></div></section>
-  <section className="portfolio-section-nav panel">{portfolioSections.map(([key,label])=><button type="button" key={key} className={activeSection===key?'selected':''} onClick={()=>setActiveSection(key)}>{label}</button>)}</section>
   <section className="portfolio-filters panel">
    <div className="field"><label htmlFor="portfolio-program">Select Program <span className="required-mark">*</span></label><select id="portfolio-program" value={selectedProgram} onChange={e=>{setSelectedProgram(e.target.value);setSelectedCohort('');setSelectedStartup('')}}><option value="">Select a program</option>{programs.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
    <div className="field"><label htmlFor="portfolio-cohort">Select Cohort <span className="required-mark">*</span></label><select id="portfolio-cohort" value={selectedCohort} disabled={!selectedProgram} onChange={e=>{setSelectedCohort(e.target.value);setSelectedStartup('')}}><option value="">Select a cohort</option>{cohorts.filter(item=>item.programId===selectedProgram).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
    <div className="field"><label htmlFor="portfolio-startup">Select Startup <span className="required-mark">*</span></label><select id="portfolio-startup" value={selectedStartup} disabled={!selectedCohort} onChange={e=>setSelectedStartup(e.target.value)}><option value="">Select a startup</option>{startups.filter(item=>item.cohortId===selectedCohort).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></div>
    <div className="cohort-duration"><CalendarDays size={22}/><div><span>Cohort Duration</span><strong>{cohort?(cohort.startDate||'Not set')+' – '+(cohort.endDate||'Not set'):'Select a cohort'}</strong></div></div>
+  </section>
+  <section className="portfolio-section-nav panel" aria-label="Portfolio sections" style={{display:'flex',flexWrap:'wrap',gap:10,padding:'16px',marginTop:16,borderRadius:16,background:'#fff',border:'1px solid #e7eaf0'}}>
+   {portfolioSections.map(([key,label],index)=><button type="button" key={key} className={activeSection===key?'selected':''} onClick={()=>setActiveSection(key)} aria-pressed={activeSection===key} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',gap:8,minHeight:42,padding:'10px 16px',borderRadius:10,border:activeSection===key?'1px solid #2457a6':'1px solid #dce3ed',background:activeSection===key?'#2457a6':'#f7f9fc',color:activeSection===key?'#fff':'#344054',fontWeight:600,fontSize:13,cursor:'pointer',boxShadow:activeSection===key?'0 3px 9px rgba(36,87,166,.16)':'none',transition:'all .18s ease'}}>
+    <span style={{opacity:activeSection===key?1:.65,fontSize:11}}>{String(index+1).padStart(2,'0')}</span>{label}
+   </button>)}
   </section>
   <section className="panel portfolio-details" hidden={activeSection!=='program-details'}>
    <div className="portfolio-section-title"><ChartNoAxesCombined size={20}/><h2>Program Details &amp; Startup Profile</h2></div>
