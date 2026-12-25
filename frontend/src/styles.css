@@ -1205,6 +1205,10 @@ a:focus-visible {
   }
 }
 
+/* Keep the admin header actions spaced consistently */
+.dashboard-view-button{margin-left:10px;flex-shrink:0}
+@media(max-width:650px){.dashboard-view-button{margin-left:3px}}
+
 /* Keep a clear gap between Go Home and the search field */
 .dashboard-home-button{margin-left:10px;flex-shrink:0}
 @media(max-width:650px){.dashboard-home-button{margin-left:3px}}
