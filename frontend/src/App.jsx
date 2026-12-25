@@ -55,7 +55,7 @@ export default function App(){
  useEffect(()=>{const handleOutsideClick=e=>{if(notificationRef.current&&!notificationRef.current.contains(e.target))setNotifications(false);if(profileMenuRef.current&&!profileMenuRef.current.contains(e.target))setProfileMenu(false);};document.addEventListener('mousedown',handleOutsideClick);return()=>document.removeEventListener('mousedown',handleOutsideClick);},[]);
  const [demoMode,setDemoMode]=useState(false);
  const current=navGroups.flatMap(g=>g.items).find(i=>i.id===active);
- useEffect(()=>{const token=sessionStorage.getItem('access_token');if(!token){setAuthenticated(false);return;}fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${token}`}}).then(r=>{if(!r.ok)throw Error('Session expired');return r.json();}).then(()=>setAuthenticated(true)).catch(()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);});},[]);
+ useEffect(()=>{const token=sessionStorage.getItem('access_token');if(!token){setAuthenticated(false);return;}fetch(`${API_BASE_URL}/auth/me`,{headers:{'Authorization':`Bearer ${token}`}}).then(r=>{if(!r.ok)throw Error('Session expired');return r.json();}).then(()=>{setAuthenticated(true);setView(current=>current==='public'?'readonly':current);}).catch(()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);});},[]);
  useEffect(()=>{const timer=window.setTimeout(()=>setShowIntro(false),3000);return ()=>window.clearTimeout(timer);},[]);
  const filtered=apps;
  const searchIndex=[
