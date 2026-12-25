@@ -89,7 +89,7 @@ export default function App(){
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600)};
  const setStatus=(name,status)=>{setApps(old=>old.map(a=>a.name===name?{...a,status}:a));notify(`${name} moved to ${status}`)};
  if (demoMode) return <DemoWorkspace onExit={()=>setDemoMode(false)}/>;
- if (authenticated && view === 'readonly') return <ReadOnlyViewPage onLogout={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');}}/>;
+ if (authenticated && view === 'readonly') return <ReadOnlyViewPage onOpenAdmin={()=>setView('dashboard')} onLogout={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');}}/>;
  if (authenticated && view !== 'public') return <><div className="app-shell">
   <main className="main-area">
    <header className="topbar"><div className="topbar-left"><div className="top-brand"><img className="top-brand-logo" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setShowGlobalSearch(false);}}}><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");e.currentTarget.blur();}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.slice(0,5).map(item=>{const Icon=item.icon;return <button key={item.id+'-'+item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open</small></button>}):<p>No match</p>}</div>}</div><button className="btn secondary dashboard-home-button" onClick={()=>setView('public')}><Home size={15}/> Go Home</button><div className="popover-wrap" ref={notificationRef}><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap" ref={profileMenuRef}><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
@@ -105,7 +105,7 @@ export default function App(){
 
 
 
-function ReadOnlyViewPage({onLogout}){
+function ReadOnlyViewPage({onOpenAdmin,onLogout}){
  const [menuOpen,setMenuOpen]=useState(false);
  const [section,setSection]=useState('profile');
  const [profile,setProfile]=useState(null);
@@ -151,7 +151,7 @@ function ReadOnlyViewPage({onLogout}){
     <button className="view-menu-button" type="button" onClick={()=>setMenuOpen(v=>!v)} aria-label="Open sections menu" aria-expanded={menuOpen}>{menuOpen?<X size={21}/>:<Menu size={21}/>}</button>
     <img src="/logo.webp" alt="PRAGYAN AI"/><span>Incubator View</span>
    </div>
-   <button className="btn secondary" onClick={onLogout}>Log out</button>
+   <div className="view-page-header-actions"><button className="btn secondary" onClick={onOpenAdmin}>Open Incubator Admin</button><button className="btn secondary" onClick={onLogout}>Log out</button></div>
   </header>
   {menuOpen&&<><button className="view-menu-backdrop" onClick={()=>setMenuOpen(false)} aria-label="Close menu"/><aside className="view-menu-panel"><div className="view-menu-title"><strong>Main Sections</strong><button onClick={()=>setMenuOpen(false)} aria-label="Close menu"><X size={18}/></button></div>{items.map(item=>{const Icon=item.icon;return <button key={item.id} className={section===item.id?'selected':''} onClick={()=>choose(item.id)}><Icon size={17}/><span>{item.label}</span></button>})}</aside></>}
   <main className="view-page-content">
