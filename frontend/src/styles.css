@@ -2286,3 +2286,9 @@ a:focus-visible {
  border-radius:0!important;box-shadow:none!important;font:600 13px inherit;cursor:pointer;
 }
 .view-directory-details-link:hover{color:#0f172a!important;text-decoration:underline;background:transparent!important}
+
+
+/* Cohort page heading action */
+.cohort-view-button{flex-shrink:0;min-height:40px;padding:0 16px;border-color:#d9dff0;color:#4d5f7d;background:#fff;box-shadow:0 3px 10px rgba(39,55,88,.06)}
+.cohort-view-button:hover{border-color:#b9c7ef;background:#f7f8ff;color:#425fc1}
+@media(max-width:650px){.cohort-workspace .module-heading{align-items:stretch;flex-direction:column}.cohort-view-button{align-self:flex-start}}
