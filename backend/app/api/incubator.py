@@ -28,6 +28,28 @@ ALLOWED_IMAGE_TYPES = {
 }
 
 
+@router.get("/directory", response_model=list[IncubatorProfileResponse])
+def list_public_incubator_profiles(db: Session = Depends(get_db)):
+    """Public read-only directory of saved incubator profiles."""
+    return db.query(IncubatorProfile).order_by(IncubatorProfile.incubator_name.asc()).all()
+
+
+@router.get("/directory/{profile_id}", response_model=IncubatorProfileResponse)
+def get_public_incubator_profile(profile_id: int, db: Session = Depends(get_db)):
+    profile = db.query(IncubatorProfile).filter(IncubatorProfile.id == profile_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Incubator profile not found.")
+    return profile
+
+
+@router.get("/directory/{profile_id}/people", response_model=list[IncubatorPersonResponse])
+def list_public_incubator_people(profile_id: int, db: Session = Depends(get_db)):
+    profile = db.query(IncubatorProfile).filter(IncubatorProfile.id == profile_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Incubator profile not found.")
+    return db.query(IncubatorPerson).filter(IncubatorPerson.profile_id == profile.id).order_by(IncubatorPerson.id.asc()).all()
+
+
 @router.post(
     "",
     response_model=IncubatorProfileResponse,
