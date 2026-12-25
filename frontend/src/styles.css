@@ -2134,3 +2134,42 @@ a:focus-visible {
 .saved-profile-actions .btn{display:inline-flex;align-items:center;gap:7px}
 .saved-profile-actions .btn.danger{background:#fff1f1;border:1px solid #f0caca;color:#a83232}
 .saved-profile-actions .btn.danger:hover{background:#ffe4e4}
+
+
+/* Read-only incubator view page */
+.view-page-shell{min-height:100vh;background:#f5f7fb;color:#172033}
+.view-page-header{height:76px;padding:0 4.5%;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid #e7ebf2;position:sticky;top:0;z-index:30}
+.view-page-brand{display:flex;align-items:center;gap:16px;font-weight:700;color:#24324a}
+.view-page-brand img{width:142px;max-height:44px;object-fit:contain}
+.view-menu-button{width:42px;height:42px;border:1px solid #e1e6ef;border-radius:11px;background:#fff;color:#25334b;display:grid;place-items:center;cursor:pointer}
+.view-page-content{width:min(1120px,92%);margin:0 auto;padding:42px 0 60px}
+.view-page-heading{margin-bottom:26px}
+.view-page-heading>span,.view-profile-hero small{font-size:11px;letter-spacing:.13em;font-weight:800;color:#64748b}
+.view-page-heading h1{font-size:30px;margin:9px 0;color:#18243a}
+.view-page-heading p{margin:0;color:#68758a}
+.view-content-card{background:#fff;border:1px solid #e7ebf2;border-radius:18px;padding:28px;box-shadow:0 8px 28px rgba(20,35,60,.045)}
+.view-profile-hero{display:flex;align-items:center;gap:18px;padding-bottom:24px;border-bottom:1px solid #edf0f5}
+.view-profile-hero>img,.view-profile-placeholder{width:82px;height:82px;border-radius:15px;object-fit:cover;background:#f0f3f8;display:grid;place-items:center}
+.view-profile-hero h2{font-size:23px;margin:6px 0 3px}.view-profile-hero p{margin:0;color:#66748a}
+.view-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;padding:25px 0}
+.view-detail-grid>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.view-detail-grid small{font-size:12px;color:#778398}.view-detail-grid strong{font-size:14px;overflow-wrap:anywhere;color:#26344b}
+.view-people-area{border-top:1px solid #edf0f5;padding-top:24px}.view-people-area h2,.view-content-card>h2{font-size:19px;margin:0 0 18px}
+.view-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.view-people-grid>section{border:1px solid #e9edf3;border-radius:13px;padding:16px;min-width:0}
+.view-people-grid h3{font-size:15px;margin:0 0 14px}
+.view-person{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f0f2f6}
+.view-person img{width:42px;height:42px;border-radius:50%;object-fit:cover}.view-person>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.view-person strong{font-size:13px}.view-person small,.view-muted{font-size:12px;color:#748096}
+.view-empty{min-height:170px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#718096;gap:9px}
+.view-empty strong{color:#334155}.view-empty p{margin:0;font-size:13px}
+.view-record{padding:16px 0;border-top:1px solid #edf0f5}.view-record h3{margin:0 0 6px;font-size:16px}.view-record p{margin:0 0 7px;color:#637188}.view-record>div{font-size:12px;color:#78859a}
+.view-partner-logo{display:block;max-width:180px;max-height:90px;object-fit:contain;margin-top:12px}
+.view-readonly-note{display:flex;align-items:center;gap:8px;color:#778398;font-size:12px;margin:18px 2px}
+.view-menu-backdrop{position:fixed;inset:76px 0 0;background:rgba(15,23,42,.34);border:0;z-index:39}
+.view-menu-panel{position:fixed;z-index:40;left:0;top:76px;bottom:0;width:min(330px,88vw);overflow:auto;background:#fff;box-shadow:12px 0 35px rgba(15,23,42,.13);padding:20px 16px}
+.view-menu-title{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 16px;border-bottom:1px solid #edf0f5;margin-bottom:10px}
+.view-menu-title button{border:0;background:transparent;cursor:pointer;color:#64748b}
+.view-menu-panel>button{width:100%;display:flex;align-items:center;gap:12px;padding:13px 12px;border:0;border-radius:10px;background:transparent;color:#42516a;text-align:left;cursor:pointer;font-weight:600}
+.view-menu-panel>button:hover,.view-menu-panel>button.selected{background:#edf3ff;color:#2456a6}
+@media(max-width:760px){.view-page-header{height:66px;padding:0 4%}.view-page-brand img{width:112px}.view-page-content{padding-top:28px}.view-page-heading h1{font-size:25px}.view-content-card{padding:19px}.view-detail-grid{grid-template-columns:1fr}.view-people-grid{grid-template-columns:1fr}.view-menu-panel{top:66px}.view-menu-backdrop{top:66px}}
