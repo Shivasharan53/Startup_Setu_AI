@@ -7,6 +7,8 @@ from sqlalchemy import inspect, text
 
 from app.api.auth import router as auth_router
 from app.api.incubator import router as incubator_router
+from app.api.cohort import router as cohort_router
+from app.models.cohort import Cohort
 from app.models.password_reset import PasswordResetOTP
 from app.models.incubator_profile import IncubatorProfile
 from app.models.incubator_person import IncubatorPerson
@@ -38,6 +40,7 @@ app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 
 app.include_router(auth_router)
 app.include_router(incubator_router)
+app.include_router(cohort_router)
 
 
 @app.get("/")
@@ -61,6 +64,7 @@ def create_password_reset_table():
     PasswordResetOTP.__table__.create(bind=engine, checkfirst=True)
     IncubatorProfile.__table__.create(bind=engine, checkfirst=True)
     IncubatorPerson.__table__.create(bind=engine, checkfirst=True)
+    Cohort.__table__.create(bind=engine, checkfirst=True)
 
     columns = {column["name"] for column in inspect(engine).get_columns("incubator_profiles")}
     additions = {
