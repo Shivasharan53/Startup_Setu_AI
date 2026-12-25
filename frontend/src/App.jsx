@@ -166,7 +166,7 @@ function ReadOnlyViewPage({onOpenAdmin,onLogout}){
    <div className="view-page-heading"><span>READ-ONLY DIRECTORY</span><h1>{selectedProfile&&section==='profile'?selectedProfile.incubator_name:heading}</h1><p>{selectedProfile&&section==='profile'?'Complete incubator information and people.':'Browse incubators and view their saved profiles.'}</p></div>
    {loading?<div className="view-content-card"><p>Loading incubators...</p></div>:error&&!selectedProfile?<div className="view-content-card"><Empty message={error}/></div>:
     section==='profile'?selectedProfile?<div className="view-content-card">
-     <button className="view-back-button" onClick={()=>{setSelectedProfile(null);setPeople([]);setError('');}}><ArrowLeft size={16}/> Back to incubators</button>
+     <button className="view-back-button" onClick={()=>{setSelectedProfile(null);setPeople([]);setError('');}}><ChevronLeft size={16}/> Back to incubators</button>
      {detailLoading?<p>Loading full profile...</p>:<><div className="view-profile-hero">{selectedProfile.image_url?<img src={imageUrl(selectedProfile.image_url)} alt="Incubator logo"/>:<div className="view-profile-placeholder"><Building2 size={27}/></div>}<div><small>INCUBATOR PROFILE</small><h2>{selectedProfile.incubator_name||'Incubator'}</h2><p>{selectedProfile.organization_name||''}</p></div></div>
       <div className="view-detail-grid">{details.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
       {selectedProfile.website&&<p><a href={selectedProfile.website} target="_blank" rel="noreferrer">Visit website <ArrowUpRight size={14}/></a></p>}
