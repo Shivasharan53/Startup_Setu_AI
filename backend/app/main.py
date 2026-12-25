@@ -6,6 +6,9 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.auth import router as auth_router
 from app.api.incubator import router as incubator_router
+from app.api.cohort import router as cohort_router
+from app.db.session import Base, engine
+from app.models import Cohort  # Register the cohort table with SQLAlchemy
 
 app = FastAPI(
     title="Startup_SetuAI API",
@@ -33,6 +36,13 @@ app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
 
 app.include_router(auth_router)
 app.include_router(incubator_router)
+app.include_router(cohort_router)
+
+
+@app.on_event("startup")
+def ensure_database_tables():
+    # create_all only creates missing tables; it does not delete existing data.
+    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/")
