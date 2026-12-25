@@ -2132,6 +2132,24 @@ a:focus-visible {
 .saved-profile-item p{margin:0;color:#26364e;font-size:13px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:650px){.saved-profile-grid{grid-template-columns:1fr}.saved-profile-heading{align-items:flex-start}.saved-profile-heading img{width:58px;height:58px}}
 
+.saved-people-section{padding-top:4px}
+.saved-people-group{margin:18px 0}
+.saved-people-group>h4{font-size:14px;color:#34445d;margin:0 0 12px}
+.saved-people-group>h4 span{color:#7b8798;font-weight:600}
+.saved-people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.saved-person-card{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:15px;border:1px solid #e5eaf1;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(25,45,75,.04)}
+.saved-person-card>img,.saved-person-placeholder{width:82px;height:82px;flex:0 0 82px;object-fit:cover;border-radius:11px;background:#eef3f8}
+.saved-person-placeholder{display:grid;place-items:center;color:#64748b}
+.saved-person-copy{min-width:0}
+.saved-person-copy h5{margin:0 0 4px;color:#172b4d;font-size:15px}
+.saved-person-copy>strong{display:block;margin-bottom:8px;color:#176b55;font-size:12px}
+.saved-person-copy p{margin:4px 0;color:#475569;font-size:12px;overflow-wrap:anywhere}
+.saved-person-copy p small{font-weight:700;color:#64748b}
+.saved-person-experience{margin-top:9px!important;padding-top:8px;border-top:1px solid #edf0f4;line-height:1.5}
+.saved-profile-empty{padding:13px 15px;border:1px dashed #d5deea;border-radius:10px;color:#718096;font-size:13px;background:#fafcff}
+@media(max-width:760px){.saved-people-grid{grid-template-columns:1fr}.saved-person-card>img,.saved-person-placeholder{width:68px;height:68px;flex-basis:68px}}
+
+
 
 /* Incubator profile owner actions */
 .saved-profile-actions{display:flex;justify-content:flex-end;gap:10px;padding:0 22px 22px}
