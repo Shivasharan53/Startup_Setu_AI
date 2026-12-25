@@ -155,7 +155,6 @@ function PublicHome({onLogin,onRegister,onDemo}){
     </nav>
     <div className="public-nav-actions">
      <button className="public-login" onClick={onLogin}>Log in</button>
-     <button className="public-login" onClick={onDemo}>View live demo</button>
      <button className="btn primary" onClick={onRegister}>Register incubator <ArrowUpRight size={15}/></button>
     </div>
    </header>
