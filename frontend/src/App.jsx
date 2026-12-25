@@ -566,6 +566,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  useEffect(()=>setSection(initialSection),[initialSection]);
  const [saving,setSaving]=useState(false);
  const [savedProfile,setSavedProfile]=useState(null);
+ const [savedPeople,setSavedPeople]=useState([]);
  const [peopleCounts,setPeopleCounts]=useState({leadership:0,managing_team:0,board_advisor:0});
  const [showSavedProfile,setShowSavedProfile]=useState(false);
  const formRef=useRef(null);
@@ -583,7 +584,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
     setSavedProfile(profile);
     fetch(`${API_BASE_URL}/incubator/profile/people`,{headers:{Authorization:`Bearer ${token}`}})
      .then(async response=>{if(!response.ok)throw new Error('Could not load saved team and advisor details.');return response.json();})
-     .then(people=>setPeopleCounts({leadership:people.filter(person=>person.group_key==='leadership').length,managing_team:people.filter(person=>person.group_key==='managing_team').length,board_advisor:people.filter(person=>person.group_key==='board_advisor').length}))
+     .then(people=>{setSavedPeople(people);setPeopleCounts({leadership:people.filter(person=>person.group_key==='leadership').length,managing_team:people.filter(person=>person.group_key==='managing_team').length,board_advisor:people.filter(person=>person.group_key==='board_advisor').length});})
      .catch(error=>onNotify(error.message));
     if(!formRef.current) return;
     const form=formRef.current;
@@ -696,7 +697,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
   return <div className="page-content module-page saved-profile-page">
    <div className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Incubator Profile</h1><p>Saved information for your incubator.</p></div><button type="button" className="btn secondary" onClick={()=>{setShowSavedProfile(false);setSection('basic')}}><ChevronLeft size={16}/> Return to Incubator Profile</button></div>
    <div className="panel saved-profile-page-panel">
-    <SavedIncubatorProfile profile={savedProfile}/>
+    <SavedIncubatorProfile profile={savedProfile} people={savedPeople}/>
     <div className="saved-profile-actions"><button type="button" className="btn secondary" onClick={editSavedProfile}><Pencil size={15}/> Edit profile</button><button type="button" className="btn danger" onClick={deleteProfile}><X size={15}/> Delete profile</button></div>
    </div>
   </div>;
@@ -771,7 +772,7 @@ function ProfilePanel({onNotify,initialSection='basic'}){
  <div className="profile-side"><div className="panel"><div className="panel-heading"><h2>Profile completion</h2><strong>{profileCompletion}%</strong></div><div className="progress"><i className="blue" style={{width:profileCompletion+'%'}}/></div><p className="muted">{profileCompletion===100?'Your saved incubator profile is complete.':'Completion is calculated from the information saved to your incubator profile.'}</p>{completionSections.map(item=><p className={'completion '+(item.complete?'done':'pending')} key={item.label}>{item.complete?'✓':'○'} {item.label}</p>)}</div><div className="panel tip"><Sparkles size={19}/><strong>Make your profile stand out</strong><p>Add accurate organisation, office and support details so startups can discover and understand your incubator.</p></div></div></div>
 }
 
-function SavedIncubatorProfile({profile}){
+function SavedIncubatorProfile({profile,people=[]}){
  if(!profile)return <div className="profile-fields"><div className="team-empty"><Building2 size={20}/><span>No saved profile found yet. Complete the form and select Save incubator profile.</span></div></div>;
  const parts=value=>(value||'').split(' | ').filter(Boolean);
  const association=parts(profile.association), address=parts(profile.address), vision=parts(profile.vision), domains=parts(profile.domains);
@@ -785,15 +786,43 @@ function SavedIncubatorProfile({profile}){
   ['Contact person',profile.contact_person],['Contact email',profile.contact_email],['Contact phone',profile.contact_phone],
   ['Support email',profile.support_email],['Support phone',profile.support_phone],['Support details',profile.support_details]
  ];
+ const groups=[
+  {key:'leadership',title:'Incubator Leadership'},
+  {key:'managing_team',title:'Managing Team'},
+  {key:'board_advisor',title:'Board of Advisors'}
+ ];
+ const imageSrc=photo=>photo?(photo.startsWith('http')||photo.startsWith('data:')?photo:API_BASE_URL+photo):'';
  return <div className="profile-fields saved-incubator-profile">
   <div className="saved-profile-heading"><div><span className="eyebrow">SAVED INFORMATION</span><h3>{profile.incubator_name}</h3><p>{profile.organization_name}</p></div>{profile.image_url&&<img src={profile.image_url.startsWith('http')?profile.image_url:API_BASE_URL+profile.image_url} alt="Incubator logo"/>}</div>
   {['Basic information','Office and contact','Mission and focus','Support'].map((group,index)=>{
    const slices=[[0,5],[5,18],[18,24],[24,30]][index];
    return <section className="saved-profile-section" key={group}><h3>{group}</h3><div className="saved-profile-grid">{rows.slice(...slices).map(([label,value])=><div className="saved-profile-item" key={label}><small>{label}</small><p>{value||'Not provided'}</p></div>)}</div></section>;
   })}
+  <section className="saved-profile-section saved-people-section">
+   <h3>Team &amp; Leadership</h3>
+   {groups.slice(0,2).map(group=>{const members=people.filter(person=>person.group_key===group.key);return <div className="saved-people-group" key={group.key}>
+    <h4>{group.title} <span>({members.length})</span></h4>
+    {members.length?<div className="saved-people-grid">{members.map(person=><article className="saved-person-card" key={person.id}>
+     {imageSrc(person.photo)?<img src={imageSrc(person.photo)} alt={person.name||'Team member'}/>:<div className="saved-person-placeholder"><Users size={24}/></div>}
+     <div className="saved-person-copy"><h5>{person.name||'Unnamed member'}</h5><strong>{[person.designation,person.role].filter(Boolean).join(' · ')}</strong>
+      {[['Email',person.email],['Phone',person.phone],['Gender',person.gender],['LinkedIn',person.linkedin]].filter(([,value])=>value).map(([label,value])=><p key={label}><small>{label}:</small> {label==='LinkedIn'?<a href={value} target="_blank" rel="noreferrer">View profile</a>:value}</p>)}
+      {person.experience&&<p className="saved-person-experience">{person.experience}</p>}
+     </div>
+    </article>)}</div>:<p className="saved-profile-empty">No saved {group.title.toLowerCase()} members.</p>}
+   </div>})}
+  </section>
+  <section className="saved-profile-section saved-people-section">
+   <h3>Board of Advisors</h3>
+   {(()=>{const members=people.filter(person=>person.group_key==='board_advisor');return members.length?<div className="saved-people-grid">{members.map(person=><article className="saved-person-card" key={person.id}>
+    {imageSrc(person.photo)?<img src={imageSrc(person.photo)} alt={person.name||'Advisor'}/>:<div className="saved-person-placeholder"><GraduationCap size={24}/></div>}
+    <div className="saved-person-copy"><h5>{person.name||'Unnamed advisor'}</h5><strong>{[person.designation,person.role].filter(Boolean).join(' · ')}</strong>
+     {[['Email',person.email],['Phone',person.phone],['Gender',person.gender],['LinkedIn',person.linkedin]].filter(([,value])=>value).map(([label,value])=><p key={label}><small>{label}:</small> {label==='LinkedIn'?<a href={value} target="_blank" rel="noreferrer">View profile</a>:value}</p>)}
+     {person.experience&&<p className="saved-person-experience">{person.experience}</p>}
+    </div>
+   </article>)}</div>:<p className="saved-profile-empty">No board advisors have been saved yet.</p>})()}
+  </section>
  </div>;
 }
-
 function TeamGroup({title,description,roles,groupKey,onCountChange}){
  const empty={name:"",email:"",phone:"",designation:"",role:roles[0]||"",customRole:"",gender:"",customGender:"",experience:"",linkedin:"",photo:""};
  const [draft,setDraft]=useState(empty),[members,setMembers]=useState([]),[showForm,setShowForm]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false);
