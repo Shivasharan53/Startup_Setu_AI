@@ -89,6 +89,7 @@ export default function App(){
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600)};
  const setStatus=(name,status)=>{setApps(old=>old.map(a=>a.name===name?{...a,status}:a));notify(`${name} moved to ${status}`)};
  if (demoMode) return <DemoWorkspace onExit={()=>setDemoMode(false)}/>;
+ if (authenticated && view === 'readonly') return <ReadOnlyViewPage onLogout={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');}}/>;
  if (authenticated && view !== 'public') return <><div className="app-shell">
   <main className="main-area">
    <header className="topbar"><div className="topbar-left"><div className="top-brand"><img className="top-brand-logo" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setShowGlobalSearch(false);}}}><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");e.currentTarget.blur();}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.slice(0,5).map(item=>{const Icon=item.icon;return <button key={item.id+'-'+item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open</small></button>}):<p>No match</p>}</div>}</div><button className="btn secondary dashboard-home-button" onClick={()=>setView('public')}><Home size={15}/> Go Home</button><div className="popover-wrap" ref={notificationRef}><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap" ref={profileMenuRef}><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
@@ -98,8 +99,78 @@ export default function App(){
   {modal&&<ProgramModal initialProgram={editingProgram} onClose={()=>{setModal(false);setEditingProgram(null)}} onCreate={program=>{const next=editingProgram?programs.map(item=>item.id===editingProgram.id?{...item,...program}:item):[...programs,{...program,id:crypto.randomUUID(),status:'Draft'}];setPrograms(next);localStorage.setItem('startupsetu_programs',JSON.stringify(next));setModal(false);setEditingProgram(null);notify(editingProgram?'Program updated successfully.':'Program saved successfully.');}}/>}
   {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
  </div>{showIntro&&<IntroSplash/>}</>;
- if (view==='auth') return <><AuthPage mode={authMode} setMode={setAuthMode} onBack={()=>setView('public')} onSuccess={()=>setAuthenticated(true)}/>{showIntro&&<IntroSplash/>}</>;
- return <><PublicHome onLogin={()=>{if(authenticated){setView('dashboard')}else{setAuthMode('login');setView('auth')}}} onRegister={()=>{setAuthMode('register');setView('auth')}} onDemo={()=>setDemoMode(true)}/>{showIntro&&<IntroSplash/>}</>;
+ if (view==='auth') return <><AuthPage mode={authMode} setMode={setAuthMode} onBack={()=>setView('public')} onSuccess={()=>{setAuthenticated(true);setView('readonly');}}/>{showIntro&&<IntroSplash/>}</>;
+ return <><PublicHome onLogin={()=>{if(authenticated){setView('readonly')}else{setAuthMode('login');setView('auth')}}} onRegister={()=>{setAuthMode('register');setView('auth')}} onDemo={()=>setDemoMode(true)}/>{showIntro&&<IntroSplash/>}</>;
+}
+
+
+
+function ReadOnlyViewPage({onLogout}){
+ const [menuOpen,setMenuOpen]=useState(false);
+ const [section,setSection]=useState('profile');
+ const [profile,setProfile]=useState(null);
+ const [people,setPeople]=useState([]);
+ const [programs,setPrograms]=useState([]);
+ const [partnerLogos,setPartnerLogos]=useState({});
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState('');
+ const items=navGroups[0].items.filter(item=>item.id!=='pitch');
+ useEffect(()=>{
+  const token=sessionStorage.getItem('access_token');
+  const headers={Authorization:'Bearer '+token};
+  Promise.all([
+   fetch(`${API_BASE_URL}/incubator/profile`,{headers}),
+   fetch(`${API_BASE_URL}/incubator/profile/people`,{headers})
+  ]).then(async([profileResponse,peopleResponse])=>{
+   if(profileResponse.status===401||peopleResponse.status===401)throw new Error('Your session has expired. Please log in again.');
+   if(profileResponse.ok)setProfile(await profileResponse.json());
+   else if(profileResponse.status!==404)throw new Error('Unable to load incubator profile.');
+   if(peopleResponse.ok)setPeople(await peopleResponse.json());
+   else if(peopleResponse.status!==404)throw new Error('Unable to load team and advisor details.');
+  }).catch(e=>setError(e.message||'Unable to load saved information.')).finally(()=>setLoading(false));
+  try{setPrograms(JSON.parse(localStorage.getItem('startupsetu_programs')||'[]'));}catch{setPrograms([]);}
+  try{setPartnerLogos(JSON.parse(localStorage.getItem('startupsetu_partner_logos')||'{}'));}catch{setPartnerLogos({});}
+ },[]);
+ const details=[
+  ['Organisation',profile?.organization_name],['Association / Accreditation',profile?.association],
+  ['Incubator type',profile?.incubator_type],['Office information',profile?.office_information],
+  ['Website',profile?.website],['Address',profile?.current_address||profile?.address],
+  ['Location',[profile?.city,profile?.state,profile?.country,profile?.pincode].filter(Boolean).join(', ')],
+  ['Mission',profile?.mission],['Vision',profile?.vision],['Focus domains',profile?.domains],
+  ['LinkedIn',profile?.linkedin_url],['Contact person',profile?.contact_person],
+  ['Contact email',profile?.contact_email],['Contact phone',profile?.contact_phone],
+  ['Support details',profile?.support_details]
+ ].filter(([,v])=>String(v||'').trim());
+ const peopleGroups=[['leadership','Leadership'],['managing_team','Team'],['board_advisor','Board of Advisors']];
+ const choose=id=>{setSection(id);setMenuOpen(false);};
+ const heading=items.find(x=>x.id===section)?.label||'Incubator Profile';
+ const Empty=({message='No saved records are available in this section yet.'})=><div className="view-empty"><FileText size={25}/><strong>No saved information</strong><p>{message}</p></div>;
+ return <div className="view-page-shell">
+  <header className="view-page-header">
+   <div className="view-page-brand">
+    <button className="view-menu-button" type="button" onClick={()=>setMenuOpen(v=>!v)} aria-label="Open sections menu" aria-expanded={menuOpen}>{menuOpen?<X size={21}/>:<Menu size={21}/>}</button>
+    <img src="/logo.webp" alt="PRAGYAN AI"/><span>Incubator View</span>
+   </div>
+   <button className="btn secondary" onClick={onLogout}>Log out</button>
+  </header>
+  {menuOpen&&<><button className="view-menu-backdrop" onClick={()=>setMenuOpen(false)} aria-label="Close menu"/><aside className="view-menu-panel"><div className="view-menu-title"><strong>Main Sections</strong><button onClick={()=>setMenuOpen(false)} aria-label="Close menu"><X size={18}/></button></div>{items.map(item=>{const Icon=item.icon;return <button key={item.id} className={section===item.id?'selected':''} onClick={()=>choose(item.id)}><Icon size={17}/><span>{item.label}</span></button>})}</aside></>}
+  <main className="view-page-content">
+   <div className="view-page-heading"><span>READ-ONLY VIEW</span><h1>{heading}</h1><p>Only information saved in the Incubator Admin workspace is displayed here.</p></div>
+   {loading?<div className="view-content-card"><p>Loading saved information...</p></div>:error?<div className="view-content-card"><Empty message={error}/></div>:
+    section==='profile'?<div className="view-content-card">
+     {profile?<><div className="view-profile-hero">{profile.image_url?<img src={profile.image_url.startsWith('http')?profile.image_url:`${API_BASE_URL}${profile.image_url}`} alt="Incubator logo"/>:<div className="view-profile-placeholder"><Building2 size={27}/></div>}<div><small>INCUBATOR PROFILE</small><h2>{profile.incubator_name||'Incubator'}</h2><p>{profile.organization_name||''}</p></div></div>
+      <div className="view-detail-grid">{details.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+      {profile.google_maps_url&&<a href={profile.google_maps_url} target="_blank" rel="noreferrer">Open location map <ArrowUpRight size={14}/></a>}
+     </>:<Empty message="No incubator profile has been saved yet."/>}
+     <div className="view-people-area"><h2>Team, Leadership and Advisors</h2><div className="view-people-grid">{peopleGroups.map(([key,label])=>{const members=people.filter(p=>p.group_key===key);return <section key={key}><h3>{label}</h3>{members.length?members.map(person=><div className="view-person" key={person.id}>{person.photo&&<img src={person.photo} alt=""/>}<div><strong>{person.name}</strong><small>{[person.designation,person.role].filter(Boolean).join(' · ')}</small></div></div>):<p className="view-muted">No saved records.</p>}</section>})}</div></div>
+    </div>:
+    section==='programs'?<div className="view-content-card"><h2>Saved Programs</h2>{programs.length?programs.map((p,i)=><article className="view-record" key={p.id||i}><h3>{p.name||p.programName||'Program'}</h3><p>{p.description||p.objective||''}</p><div>{[p.type,p.status,p.startDate,p.endDate].filter(Boolean).join(' · ')}</div></article>):<Empty message="No program records are saved in this browser yet."/ >}</div>:
+    section==='partners'?<div className="view-content-card"><h2>Saved Partners</h2>{Object.values(partnerLogos).some(v=>Array.isArray(v)&&v.length)?Object.entries(partnerLogos).map(([category,logos])=>(logos||[]).map((logo,i)=><article className="view-record" key={category+i}><strong>{logo.name||category}</strong>{logo.src&&<img className="view-partner-logo" src={logo.src} alt={logo.name||category}/>}</article>)): <Empty message="No partner logos are saved in this browser yet."/>}</div>:
+    <div className="view-content-card"><h2>{heading}</h2><Empty message={section==='startups'?'Portfolio records are not connected to saved storage yet.':section==='applications'?'No saved cohort application records are available yet.':section==='schemes'?'No saved scheme records are available yet.':section==='mentors'?'No saved mentor records are available yet.':'No saved records are available yet.'}/></div>
+   }
+   <p className="view-readonly-note"><Eye size={15}/> This page is for viewing saved information only. Editing and registration are not available here.</p>
+  </main>
+ </div>;
 }
 
 
