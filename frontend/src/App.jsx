@@ -37,6 +37,7 @@ export default function App(){
  const [authMode,setAuthMode]=useState('login');
  const [authenticated,setAuthenticated]=useState(Boolean(sessionStorage.getItem('access_token')));
  const [view,setView]=useState('public');
+ const [menuOpen,setMenuOpen]=useState(false);
  const [showIntro,setShowIntro]=useState(true);
  const [globalQuery,setGlobalQuery]=useState('');
  const [showGlobalSearch,setShowGlobalSearch]=useState(false);
@@ -89,19 +90,76 @@ export default function App(){
  const notify=message=>{setToast(message);window.setTimeout(()=>setToast(''),2600)};
  const setStatus=(name,status)=>{setApps(old=>old.map(a=>a.name===name?{...a,status}:a));notify(`${name} moved to ${status}`)};
  if (demoMode) return <DemoWorkspace onExit={()=>setDemoMode(false)}/>;
+ if (authenticated && view === 'readonly') return <ReadOnlyOverview onContinue={()=>setView('dashboard')} onLogout={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setView('public');setAuthMode('login');}}/>;
  if (authenticated && view !== 'public') return <><div className="app-shell">
   <main className="main-area">
-   <header className="topbar"><div className="topbar-left"><div className="top-brand"><img className="top-brand-logo" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setShowGlobalSearch(false);}}}><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");e.currentTarget.blur();}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.slice(0,5).map(item=>{const Icon=item.icon;return <button key={item.id+'-'+item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open</small></button>}):<p>No match</p>}</div>}</div><button className="btn secondary dashboard-home-button" onClick={()=>setView('public')}><Home size={15}/> Go Home</button><div className="popover-wrap" ref={notificationRef}><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap" ref={profileMenuRef}><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
-   <nav className="top-navigation" aria-label="Incubator navigation">{navGroups.map(group=><div className="top-nav-group" key={group.label}><span className="top-nav-label">{group.label}</span><div className="top-nav-items">{group.items.map(item=>{const Icon=item.icon;return <button key={item.id} className={`top-nav-item ${active===item.id?'active':''}`} onClick={()=>setActive(item.id)}><Icon size={15}/><span>{item.label}</span>{item.count&&<small>{item.count}</small>}</button>})}</div></div>)}</nav>
+   <header className="topbar"><div className="topbar-left"><button type="button" className="dashboard-menu-toggle" onClick={()=>setMenuOpen(!menuOpen)} aria-label={menuOpen?'Close dashboard menu':'Open dashboard menu'} aria-expanded={menuOpen}>{menuOpen?<X size={20}/>:<Menu size={20}/>}</button><div className="top-brand"><img className="top-brand-logo" src="/logo.webp" alt="PRAGYAN AI - Grow with Gyan"/></div><div className="breadcrumb">Incubator <ChevronRight size={14}/><strong>{current?.label||'Dashboard'}</strong></div></div><div className="topbar-actions"><div className="global-search-wrap" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setShowGlobalSearch(false);}}}><label className="search-box"><Search size={16}/><input value={globalQuery} onFocus={()=>setShowGlobalSearch(true)} onChange={e=>{setGlobalQuery(e.target.value);setShowGlobalSearch(true)}} onKeyDown={e=>{if(e.key==="Enter"&&searchablePages.length)openSearchResult(searchablePages[0]);if(e.key==="Escape"){setShowGlobalSearch(false);setGlobalQuery("");e.currentTarget.blur();}}} placeholder="Search anything..."/><kbd>Enter</kbd></label>{showGlobalSearch&&globalQuery.trim()&&<div className="global-search-results">{searchablePages.length?searchablePages.slice(0,5).map(item=>{const Icon=item.icon;return <button key={item.id+'-'+item.label} onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(item)}><Icon size={15}/><span>{item.label}</span><small>Open</small></button>}):<p>No match</p>}</div>}</div><button className="btn secondary dashboard-home-button" onClick={()=>setView('public')}><Home size={15}/> Go Home</button><div className="popover-wrap" ref={notificationRef}><button className="icon-btn notification-btn" onClick={()=>{setNotifications(!notifications);setProfileMenu(false)}}><Bell size={19}/><i/></button>{notifications&&<div className="popover"><strong>Notifications</strong><p>3 new startup applications received.</p><p>Complete your incubator profile.</p></div>}</div><div className="popover-wrap" ref={profileMenuRef}><button className="user-menu" onClick={()=>{setProfileMenu(!profileMenu);setNotifications(false)}}><div className="user-avatar">IA</div><span><strong>Incubator Admin</strong><small>Administrator</small></span><ChevronDown size={14}/></button>{profileMenu&&<div className="popover profile-pop"><button onClick={()=>{setActive('profile');setProfileMenu(false)}}>Incubator profile</button><button onClick={()=>{setActive("account");setProfileMenu(false)}}>Account settings</button><button onClick={()=>{sessionStorage.removeItem('access_token');setAuthenticated(false);setAuthMode('login');setView('public');setProfileMenu(false)}}>Log out</button></div>}</div></div></header>
+   {menuOpen&&<><button type="button" className="dashboard-drawer-backdrop" aria-label="Close dashboard menu" onClick={()=>setMenuOpen(false)}/><aside className="dashboard-drawer" aria-label="Dashboard menu"><div className="dashboard-drawer-heading"><strong>Incubator workspace</strong><button type="button" onClick={()=>setMenuOpen(false)} aria-label="Close menu"><X size={18}/></button></div>{navGroups.map(group=><div className="dashboard-drawer-group" key={group.label}><span>{group.label}</span>{group.items.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} className={active===item.id?'active':''} onClick={()=>{setActive(item.id);setMenuOpen(false);}}><Icon size={17}/>{item.label}</button>})}</div>)}</aside></>}
    {active==='account'?<AccountSettings onNotify={notify}/>:active==='overview'?<Dashboard filtered={filtered} apps={apps} setStatus={setStatus} setActive={setActive} notify={notify} openModal={()=>setModal(true)}/>:<ModulePage active={active} title={current?.label||'Dashboard'} onNotify={notify} onCreate={()=>{setEditingProgram(null);setModal(true)}} onEdit={item=>{setEditingProgram(item);setModal(true)}} onDelete={item=>{if(window.confirm('Delete this program? This cannot be undone.')){const next=programs.filter(p=>p.id!==item.id);setPrograms(next);localStorage.setItem('startupsetu_programs',JSON.stringify(next));notify('Program deleted.');}}} programs={programs} profileSection={profileSection} programSection={programSection} cohortSection={cohortSection} portfolioSection={portfolioSection}/>}
   </main>
   {modal&&<ProgramModal initialProgram={editingProgram} onClose={()=>{setModal(false);setEditingProgram(null)}} onCreate={program=>{const next=editingProgram?programs.map(item=>item.id===editingProgram.id?{...item,...program}:item):[...programs,{...program,id:crypto.randomUUID(),status:'Draft'}];setPrograms(next);localStorage.setItem('startupsetu_programs',JSON.stringify(next));setModal(false);setEditingProgram(null);notify(editingProgram?'Program updated successfully.':'Program saved successfully.');}}/>}
   {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
  </div>{showIntro&&<IntroSplash/>}</>;
- if (view==='auth') return <><AuthPage mode={authMode} setMode={setAuthMode} onBack={()=>setView('public')} onSuccess={()=>setAuthenticated(true)}/>{showIntro&&<IntroSplash/>}</>;
- return <><PublicHome onLogin={()=>{if(authenticated){setView('dashboard')}else{setAuthMode('login');setView('auth')}}} onRegister={()=>{setAuthMode('register');setView('auth')}} onDemo={()=>setDemoMode(true)}/>{showIntro&&<IntroSplash/>}</>;
+ if (view==='auth') return <><AuthPage mode={authMode} setMode={setAuthMode} onBack={()=>setView('public')} onSuccess={()=>{setAuthenticated(true);setView('readonly')}}/>{showIntro&&<IntroSplash/>}</>;
+ return <><PublicHome onLogin={()=>{if(authenticated){setView('readonly')}else{setAuthMode('login');setView('auth')}}} onRegister={()=>{setAuthMode('register');setView('auth')}} onDemo={()=>setDemoMode(true)}/>{showIntro&&<IntroSplash/>}</>;
 }
 
+
+
+function ReadOnlyOverview({onContinue,onLogout}){
+ const [profile,setProfile]=useState(null);
+ const [people,setPeople]=useState([]);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState('');
+ useEffect(()=>{
+  const token=sessionStorage.getItem('access_token');
+  const headers={Authorization:`Bearer ${token}`};
+  Promise.all([
+   fetch(`${API_BASE_URL}/incubator/profile`,{headers}),
+   fetch(`${API_BASE_URL}/incubator/profile/people`,{headers})
+  ]).then(async([profileResponse,peopleResponse])=>{
+   if(profileResponse.status===401||peopleResponse.status===401)throw new Error('Your session has expired. Please log in again.');
+   if(profileResponse.ok)setProfile(await profileResponse.json());
+   else if(profileResponse.status!==404)throw new Error('Unable to load incubator profile details.');
+   if(peopleResponse.ok)setPeople(await peopleResponse.json());
+   else if(peopleResponse.status!==404)throw new Error('Unable to load team and advisor details.');
+  }).catch(err=>setError(err.message||'Unable to load saved incubator information.')).finally(()=>setLoading(false));
+ },[]);
+ const groups=[
+  {key:'leadership',label:'Leadership'},
+  {key:'managing_team',label:'Team'},
+  {key:'board_advisor',label:'Board of Advisors'}
+ ];
+ const details=[
+  ['Organisation',profile?.organization_name],
+  ['Association / Accreditation',profile?.association],
+  ['Incubator type',profile?.incubator_type],
+  ['Website',profile?.website],
+  ['Address',profile?.current_address||profile?.address],
+  ['Location', [profile?.city,profile?.state,profile?.country,profile?.pincode].filter(Boolean).join(', ')],
+  ['Mission',profile?.mission],
+  ['Vision and purpose',profile?.vision],
+  ['Focus domains and services',profile?.domains],
+  ['LinkedIn',profile?.linkedin_url],
+  ['Contact person',profile?.contact_person],
+  ['Contact email',profile?.contact_email],
+  ['Contact phone',profile?.contact_phone],
+  ['Support details',profile?.support_details]
+ ].filter(([,value])=>String(value||'').trim());
+ const modules=['Portfolio','Programs','Cohort Application','Schemes','Partners','Mentors'];
+ return <div className="readonly-shell">
+  <header className="readonly-topbar"><div className="readonly-brand"><img src="/logo.webp" alt="PRAGYAN AI"/><span>Incubator overview</span></div><div className="readonly-actions"><button className="btn secondary" onClick={onLogout}>Log out</button><button className="btn primary" onClick={onContinue}>Continue to Admin Dashboard <ArrowUpRight size={15}/></button></div></header>
+  <main className="readonly-content">
+   <div className="readonly-intro"><div className="eyebrow"><i/> READ-ONLY VIEW</div><h1>Incubator overview</h1><p>Review the saved incubator information before entering the administration workspace.</p></div>
+   {loading?<div className="panel readonly-empty">Loading saved information from the database...</div>:error?<div className="panel readonly-empty"><CircleAlert size={22}/><strong>{error}</strong><button className="btn secondary" onClick={onLogout}>Return to login</button></div>:<>
+    {profile?<section className="panel readonly-profile"><div className="readonly-profile-head">{profile.image_url?<img src={profile.image_url.startsWith('http')?profile.image_url:`${API_BASE_URL}${profile.image_url}`} alt="Incubator logo"/>:<div className="readonly-profile-placeholder"><Building2 size={25}/></div>}<div><span className="readonly-kicker">INCUBATOR PROFILE</span><h2>{profile.incubator_name}</h2><p>{profile.organization_name}</p></div></div><div className="readonly-detail-grid">{details.map(([label,value])=><div className="readonly-detail" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>{profile.google_maps_url&&<a className="readonly-map-link" href={profile.google_maps_url} target="_blank" rel="noreferrer">Open location map <ArrowUpRight size={14}/></a>}</section>:<section className="panel readonly-empty"><Building2 size={24}/><strong>No incubator profile has been saved yet.</strong><p>Continue to the Admin Dashboard to create the profile.</p></section>}
+    <section className="readonly-section"><div className="readonly-section-heading"><div><span className="readonly-kicker">PEOPLE</span><h2>Team and advisors</h2></div><span>{people.length} saved profiles</span></div><div className="readonly-people-grid">{groups.map(group=>{const members=people.filter(person=>person.group_key===group.key);return <div className="panel readonly-people-card" key={group.key}><h3>{group.label}</h3>{members.length?members.map(person=><div className="readonly-person" key={person.id}>{person.photo&&<img src={person.photo} alt=""/>}<div><strong>{person.name}</strong><small>{person.designation} · {person.role}</small></div></div>):<p className="readonly-muted">No saved records.</p>}</div>})}</div></section>
+    <section className="readonly-section"><div className="readonly-section-heading"><div><span className="readonly-kicker">WORKSPACE</span><h2>Other incubator modules</h2></div></div><div className="readonly-module-grid">{modules.map(name=><div className="panel readonly-module-card" key={name}><strong>{name}</strong><span>Read-only overview</span><small>Database records will appear here when available.</small></div>)}</div></section>
+   </>}
+   <div className="readonly-footer-note">This page is read-only. Use the Admin Dashboard to manage incubator information.</div>
+  </main>
+ </div>;
+}
 
 function IntroSplash(){return <div className="intro-splash" role="status" aria-label="Loading PRAGYAN AI"><div className="intro-content intro-split-logo"><img className="intro-logo-top" src="/logo.webp" alt="PRAGYAN AI"/><img className="intro-logo-tagline" src="/logo.webp" alt="Grow with Gyan"/></div></div>;}
 
