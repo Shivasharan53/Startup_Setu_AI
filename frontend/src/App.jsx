@@ -413,7 +413,9 @@ function SchemeDirectory(){
  const openAdd=()=>{setEditing(null);setForm(emptyForm);setShowForm(true);setSelected(null);};
  const openEdit=scheme=>{setEditing(scheme);setForm({...emptyForm,...scheme});setShowForm(true);};
  const save=async e=>{
-  e.preventDefault();setSaving(true);setError('');
+  e.preventDefault();
+  if(!String(form.logo||'').trim()){setError('Scheme logo is required. Please upload an image before saving.');return;}
+  setSaving(true);setError('');
   try{
    const url=editing?API_BASE_URL+'/schemes/'+editing.id:API_BASE_URL+'/schemes';
    const response=await fetch(url,{method:editing?'PUT':'POST',headers,body:JSON.stringify(form)});
@@ -455,7 +457,7 @@ function SchemeDirectory(){
      {field('official_url','Official scheme website link','https://example.gov.in',true)}
      {field('summary','Short description','Briefly explain the scheme',true,true)}
      {field('eligible','Eligible startups','Who can apply?',true,true)}
-     <div className="field" style={{gridColumn:'1 / -1'}}><label>Scheme logo</label><input type="file" accept="image/*" required={!form.logo} onChange={e=>readLogo(e.target.files?.[0])}/>{form.logo&&<div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}><img src={form.logo} alt="Scheme logo preview" style={{width:76,height:76,objectFit:'contain',border:'1px solid #e4e7ec',borderRadius:10,padding:6}}/><button type="button" className="btn secondary small" onClick={()=>update('logo','')}>Remove logo</button></div>}</div>
+     <div className="field" style={{gridColumn:'1 / -1'}}><label>Scheme logo *</label><input type="file" accept="image/*" required={!String(form.logo||'').trim()} onChange={e=>readLogo(e.target.files?.[0])}/><small style={{display:'block',color:'#667085',marginTop:6}}>Required. Upload a clear image of the scheme logo. You cannot save a scheme without it.</small>{form.logo&&<div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}><img src={form.logo} alt="Scheme logo preview" style={{width:76,height:76,objectFit:'contain',border:'1px solid #e4e7ec',borderRadius:10,padding:6}}/><button type="button" className="btn secondary small" onClick={()=>update('logo','')}>Remove logo</button></div>}</div>
      {field('focus_areas','Focus areas','Enter one focus area per line',true,true)}
      {field('preferences','Eligibility and preferences','Enter criteria or preferences, one per line',true,true)}
      {field('benefits','Benefits and programme support','Enter each benefit on a new line',true,true)}
