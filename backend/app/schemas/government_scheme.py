@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SchemeBase(BaseModel):
@@ -11,7 +11,7 @@ class SchemeBase(BaseModel):
     eligible: str = Field(min_length=2)
     summary: str = Field(min_length=2)
     logo: str = Field(min_length=1)
-    official_url: HttpUrl
+    official_url: str = Field(min_length=8, max_length=1000)
     focus_areas: str = Field(min_length=2)
     preferences: str = Field(min_length=2)
     benefits: str = Field(min_length=2)
