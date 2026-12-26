@@ -16,7 +16,7 @@ class GovernmentScheme(Base):
     amount = Column(String(250), nullable=False)
     eligible = Column(Text, nullable=False)
     summary = Column(Text, nullable=False)
-    logo = Column(Text, nullable=True)
+    logo = Column(Text, nullable=False)
     official_url = Column(String(1000), nullable=False)
     focus_areas = Column(Text, nullable=True)
     preferences = Column(Text, nullable=True)
