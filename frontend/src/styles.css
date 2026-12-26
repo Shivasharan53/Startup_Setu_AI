@@ -2298,12 +2298,12 @@ a:focus-visible {
 
 /* Incubator View: clean, logo-only partner showcase */
 .view-partners-showcase{padding:clamp(20px,3.5vw,38px);overflow:hidden}
-.view-partners-intro{padding:4px 0 26px;border-bottom:1px solid #edf0f5}
-.view-partners-intro>span{font-size:10px;font-weight:800;letter-spacing:.16em;color:#66809f}
-.view-partners-intro h2{margin:9px 0 7px;font-size:clamp(21px,2.5vw,27px);letter-spacing:-.5px;color:#182b45}
-.view-partners-intro p{margin:0;color:#718096;font-size:13px;line-height:1.6}
-.view-partner-groups{display:grid;gap:27px;padding-top:25px}
-.view-partner-group h3{margin:0 0 13px;color:#34445b;font-size:14px;font-weight:750}
+.view-partners-intro{padding:8px 0 28px;border-bottom:1px solid #edf0f5;text-align:center}
+.view-partners-intro>span{display:block;font-size:12px;font-weight:800;letter-spacing:.16em;color:#66809f;text-align:center}
+.view-partners-intro h2{margin:11px 0 9px;font-size:clamp(25px,3vw,32px);letter-spacing:-.5px;color:#182b45;text-align:center}
+.view-partners-intro p{margin:0 auto;color:#718096;font-size:15px;line-height:1.7;text-align:center}
+.view-partner-groups{display:grid;gap:30px;padding-top:28px}
+.view-partner-group h3{margin:0 0 16px;color:#263b56;font-size:clamp(17px,2vw,20px);font-weight:800;text-align:center}
 .view-partner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:13px}
 .view-partner-tile{min-height:138px;padding:16px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:0;box-shadow:none;transition:transform .18s ease}
 .view-partner-tile:hover{background:transparent;border:0;box-shadow:none;transform:translateY(-2px)}
