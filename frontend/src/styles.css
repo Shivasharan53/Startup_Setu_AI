@@ -1258,6 +1258,7 @@ a:focus-visible {
 .partner-logo-image img{max-width:100%;max-height:56px;object-fit:contain}
 .partner-logo-caption{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 7px;border-top:1px solid #edf0f4}
 .partner-logo-caption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#66758a;font-size:9px}
+.partner-logo-download{flex:0 0 auto;padding:5px 7px;border:1px solid #dbe3ed;border-radius:6px;background:#fff;color:#40536b;font-size:10px;font-weight:600;text-decoration:none;line-height:1.2}.partner-logo-download:hover{background:#f2f6fb;border-color:#aebed1;color:#243b53}
 .partner-logo-caption button{width:24px;height:24px;flex:0 0 24px;border:0;border-radius:7px;background:#fff0ef;color:#bd514a;display:grid;place-items:center;cursor:pointer}.partner-logo-caption button:hover{background:#ffdedb}
 .partner-empty-slot{min-height:112px;grid-column:1/-1;border:1px dashed #d7e1ec;border-radius:11px;background:#fafcff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#7890aa;cursor:pointer;text-align:center}
 .partner-empty-slot:hover{background:#f2f7fd;border-color:#9fb8d5}.partner-empty-icon{width:29px;height:29px;border-radius:9px;background:#eaf1fa;display:grid;place-items:center;color:#4a75a4}.partner-empty-slot b{color:#526b87;font-size:10px}.partner-empty-slot small{color:#94a0af;font-size:9px}
