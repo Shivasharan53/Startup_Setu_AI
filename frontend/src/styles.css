@@ -1294,3 +1294,5 @@ a:focus-visible {
 .mentor-empty strong{display:block;font:700 12px Manrope,sans-serif;color:#4b5870}
 .mentor-empty p{font-size:10px;margin:6px 0 0}
 @media(max-width:850px){.mentor-layout{grid-template-columns:1fr}.module-heading .mentor-summary{width:100%}}
+
+.mentor-weekly-toggle{display:flex;align-items:center;gap:8px;margin:4px 0 16px;color:#647187;font-size:10px}.mentor-weekly-toggle input{accent-color:#3159c9}
