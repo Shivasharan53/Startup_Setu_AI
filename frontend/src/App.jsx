@@ -166,7 +166,7 @@ function ReadOnlyViewPage({onOpenAdmin,onLogout}){
   <main className="view-page-content">
    <div className="view-page-heading"><span>READ-ONLY DIRECTORY</span><h1>{selectedProfile&&section==='profile'?selectedProfile.incubator_name:heading}</h1><p>{selectedProfile&&section==='profile'?'Complete incubator information and people.':'Browse incubators and view their saved profiles.'}</p></div>
    {loading?<div className="view-content-card"><p>Loading incubators...</p></div>:error&&!selectedProfile?<div className="view-content-card"><Empty message={error}/></div>:
-    section==='overview'?<div className="view-content-card" style={{padding:28}}><div style={{marginBottom:22}}><span style={{fontSize:12,fontWeight:700,letterSpacing:1.5,color:'#667085'}}>INCUBATOR OVERVIEW</span><h2 style={{margin:'10px 0'}}>Explore your incubator workspace</h2><p style={{margin:0,color:'#667085'}}>Select a section below to view the information saved by the incubator admin.</p></div><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:12}}>{items.map(item=>{const Icon=item.icon;return <button type="button" key={item.id} onClick={()=>choose(item.id)} style={{display:'flex',alignItems:'center',gap:10,padding:16,textAlign:'left',background:'#fff',border:'1px solid #d0d5dd',borderRadius:10,cursor:'pointer',color:'#344054'}}><Icon size={21}/><span style={{display:'flex',flexDirection:'column',gap:5}}><strong>{item.label}</strong><small style={{color:'#667085'}}>View saved details ↗</small></span></button>})}</div></div>:
+    section==='overview'?<ReadOnlyDashboard programs={programs} directory={directory} partnerLogos={partnerLogos} onOpenSection={choose}/>:
     section==='profile'?selectedProfile?<div className="view-content-card">
      <button className="view-back-button" onClick={()=>{setSelectedProfile(null);setPeople([]);setError('');}}><ChevronLeft size={16}/> Back to incubators</button>
      {detailLoading?<p>Loading full profile...</p>:<><div className="view-profile-hero">{selectedProfile.image_url?<img src={imageUrl(selectedProfile.image_url)} alt="Incubator logo"/>:<div className="view-profile-placeholder"><Building2 size={27}/></div>}<div><small>INCUBATOR PROFILE</small><h2>{selectedProfile.incubator_name||'Incubator'}</h2><p>{selectedProfile.organization_name||''}</p></div></div>
@@ -183,6 +183,36 @@ function ReadOnlyViewPage({onOpenAdmin,onLogout}){
    }
    <p className="view-readonly-note"><Eye size={15}/> This page is for viewing saved information only. Editing and registration are not available here.</p>
   </main>
+ </div>;
+}
+
+function ReadOnlyDashboard({programs=[],directory=[],partnerLogos={},onOpenSection}){
+ const activePrograms=programs.filter(program=>['active','published','running'].includes(String(program.status||'').toLowerCase()));
+ const partnerCount=Object.values(partnerLogos).reduce((total,logos)=>total+(Array.isArray(logos)?logos.length:0),0);
+ const open=id=>onOpenSection(id);
+ return <div className="page-content">
+  <section className="welcome-row"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Welcome to your incubator <span>✦</span></h1><p>Here’s an overview of the information saved by your incubator.</p></div></section>
+  <section className="stats-grid">
+   <div className="stat-card"><div className="stat-top"><span>Active programs</span><i className="violet"><Rocket size={18}/></i></div><strong>{activePrograms.length}</strong><small>{programs.length?'Saved program records':'No records yet'}</small></div>
+   <div className="stat-card"><div className="stat-top"><span>Incubator profiles</span><i className="blue"><Building2 size={18}/></i></div><strong>{directory.length}</strong><small>{directory.length?'Published profiles':'No records yet'}</small></div>
+   <div className="stat-card"><div className="stat-top"><span>Partner organizations</span><i className="green"><Handshake size={18}/></i></div><strong>{partnerCount}</strong><small>{partnerCount?'Saved partner logos':'No records yet'}</small></div>
+   <div className="stat-card"><div className="stat-top"><span>Mentors onboarded</span><i className="orange"><Users size={18}/></i></div><strong>0</strong><small>No saved mentor records available</small></div>
+  </section>
+  <section className="content-grid">
+   <div className="panel"><div className="panel-heading"><div><h2>Program performance</h2><p>Application activity across your programs</p></div><button className="text-link" onClick={()=>open('applications')}>View applications <ArrowUpRight size={14}/></button></div><div className="empty-dashboard-state">Performance information will appear when application records are available.</div></div>
+   <div className="panel"><div className="panel-heading"><div><h2>Active programs</h2><p>Your saved incubation programs</p></div><button className="text-link" onClick={()=>open('programs')}>View all <ArrowUpRight size={14}/></button></div>{programs.length?programs.slice(0,4).map((program,index)=><div className="program-row" key={program.id||index}><div className="program-top"><div><strong>{program.name||program.programName||'Program'}</strong><small>{program.status||'Saved program'}</small></div><Rocket size={16}/></div></div>):<div className="empty-dashboard-state">No programs added yet.</div>}</div>
+  </section>
+  <section className="bottom-grid">
+   <div className="panel"><div className="panel-heading"><div><h2>Incubator information</h2><p>View the profile and information saved by the admin</p></div><button className="text-link" onClick={()=>open('profile')}>View profile <ArrowUpRight size={14}/></button></div><div className="empty-dashboard-state">{directory.length?directory.map(profile=><div key={profile.id}><strong>{profile.incubator_name||'Incubator'}</strong><p>{[profile.city,profile.state,profile.country].filter(Boolean).join(', ')}</p></div>):'No incubator profile has been published yet.'}</div></div>
+   <div className="panel"><div className="panel-heading"><div><h2>Explore your workspace</h2><p>Open saved sections in read-only mode</p></div></div><div className="quick-grid">
+    <button className="quick-action" onClick={()=>open('startups')}><BriefcaseBusiness size={19}/><strong>Portfolio</strong><ArrowUpRight size={14}/></button>
+    <button className="quick-action" onClick={()=>open('applications')}><ClipboardList size={19}/><strong>Cohort application</strong><ArrowUpRight size={14}/></button>
+    <button className="quick-action" onClick={()=>open('schemes')}><Wallet size={19}/><strong>Scheme</strong><ArrowUpRight size={14}/></button>
+    <button className="quick-action" onClick={()=>open('partners')}><Handshake size={19}/><strong>Partners</strong><ArrowUpRight size={14}/></button>
+    <button className="quick-action" onClick={()=>open('mentors')}><GraduationCap size={19}/><strong>Mentor</strong><ArrowUpRight size={14}/></button>
+   </div></div>
+  </section>
+  <footer className="footer"><span>© 2026 Startup SetuAI</span><span>Incubator management workspace · Read only</span></footer>
  </div>;
 }
 
