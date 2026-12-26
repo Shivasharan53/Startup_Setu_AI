@@ -164,7 +164,7 @@ function ReadOnlyViewPage({onOpenAdmin,onLogout}){
   </header>
   {menuOpen&&<><button className="view-menu-backdrop" onClick={()=>setMenuOpen(false)} aria-label="Close menu"/><aside className="view-menu-panel"><div className="view-menu-title"><strong>Main Sections</strong><button onClick={()=>setMenuOpen(false)} aria-label="Close menu"><X size={18}/></button></div>{items.map(item=>{const Icon=item.icon;return <button key={item.id} className={section===item.id?'selected':''} onClick={()=>choose(item.id)}><Icon size={17}/><span>{item.label}</span></button>})}</aside></>}
   <main className="view-page-content">
-   <div className="view-page-heading"><span>READ-ONLY DIRECTORY</span><h1>{selectedProfile&&section==='profile'?selectedProfile.incubator_name:heading}</h1><p>{selectedProfile&&section==='profile'?'Complete incubator information and people.':'Browse incubators and view their saved profiles.'}</p></div>
+   <div className="view-page-heading"><span>READ-ONLY DIRECTORY</span><h1>{selectedProfile&&section==='profile'?selectedProfile.incubator_name:heading}</h1><p>{selectedProfile&&section==='profile'?'Complete incubator information and people.':section==='partners'?'Explore the organizations connected with this incubator.':'Browse incubators and view their saved profiles.'}</p></div>
    {loading?<div className="view-content-card"><p>Loading incubators...</p></div>:error&&!selectedProfile?<div className="view-content-card"><Empty message={error}/></div>:
     section==='overview'?<ReadOnlyDashboard programs={programs} directory={directory} partnerLogos={partnerLogos} onOpenSection={choose}/>:
     section==='profile'?selectedProfile?<div className="view-content-card">
@@ -405,6 +405,7 @@ function ModulePage({active,title,onNotify,onCreate,onEdit,onDelete,programs=[],
  const tabs=['All',...(active==='programs'?['Published','Draft']:active==='applications'?['New','In review','Shortlisted']:active==='mentors'?['Active','Available']:[])];
  const visible=rows.filter(r=>`${r.name} ${r.category}`.toLowerCase().includes(search.toLowerCase())&&(tab==='All'||r.status===tab));
  const profile=active==='profile';
+ if(active==='schemes') return <SchemeDirectory/>;
  if(active==='partners') return <PartnersPage/>;
  if(active==='pitch') return <PitchToUs onNotify={onNotify}/>;
  if(active==='startups') return <PortfolioPage initialSection={portfolioSection} programs={programs}/>;
@@ -415,6 +416,110 @@ function ModulePage({active,title,onNotify,onCreate,onEdit,onDelete,programs=[],
 
 
 
+
+
+function SchemeDirectory(){
+ const emptyForm={name:'',department:'',stage:'',support_type:'',amount:'',eligible:'',summary:'',logo:'',official_url:'',focus_areas:'',preferences:'',benefits:'',duration:'',success_stories:'',partners:'',application_process:'',documents:'',note:''};
+ const [schemes,setSchemes]=useState([]);
+ const [query,setQuery]=useState('');
+ const [selected,setSelected]=useState(null);
+ const [filter,setFilter]=useState('All');
+ const [showForm,setShowForm]=useState(false);
+ const [editing,setEditing]=useState(null);
+ const [form,setForm]=useState(emptyForm);
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ const [error,setError]=useState('');
+ const token=sessionStorage.getItem('access_token');
+ const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+ const loadSchemes=async()=>{
+  setLoading(true);setError('');
+  try{const response=await fetch(API_BASE_URL+'/schemes',{headers:{Authorization:'Bearer '+token}});const data=await response.json();if(!response.ok)throw new Error(data.detail||'Unable to load your schemes.');setSchemes(data);}
+  catch(e){setError(e.message||'Unable to load schemes.');}
+  finally{setLoading(false);}
+ };
+ useEffect(()=>{loadSchemes();},[]);
+ const update=(key,value)=>setForm(current=>({...current,[key]:value}));
+ const openAdd=()=>{setEditing(null);setForm(emptyForm);setShowForm(true);setSelected(null);};
+ const openEdit=scheme=>{setEditing(scheme);setForm({...emptyForm,...scheme});setShowForm(true);};
+ const save=async e=>{
+  e.preventDefault();
+  if(!String(form.logo||'').trim()){setError('Scheme logo is required. Please upload an image before saving.');return;}
+  setSaving(true);setError('');
+  try{
+   const url=editing?API_BASE_URL+'/schemes/'+editing.id:API_BASE_URL+'/schemes';
+   const response=await fetch(url,{method:editing?'PUT':'POST',headers,body:JSON.stringify(form)});
+   const data=await response.json();if(!response.ok)throw new Error(data.detail||'Could not save this scheme.');
+   await loadSchemes();setSelected(data.id);setShowForm(false);setEditing(null);
+  }catch(e){setError(e.message||'Could not save this scheme.');}
+  finally{setSaving(false);}
+ };
+ const remove=async scheme=>{
+  if(!window.confirm('Delete "'+scheme.name+'" permanently?'))return;
+  setError('');
+  try{const response=await fetch(API_BASE_URL+'/schemes/'+scheme.id,{method:'DELETE',headers:{Authorization:'Bearer '+token}});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.detail||'Could not delete this scheme.');}setSchemes(old=>old.filter(item=>item.id!==scheme.id));setSelected(null);}
+  catch(e){setError(e.message||'Could not delete this scheme.');}
+ };
+ const readLogo=file=>{
+  if(!file)return;
+  if(!file.type.startsWith('image/')){setError('Please choose an image file for the scheme logo.');return;}
+  if(file.size>1500000){setError('Please choose a logo smaller than 1.5 MB.');return;}
+  const reader=new FileReader();reader.onload=()=>update('logo',String(reader.result||''));reader.readAsDataURL(file);
+ };
+ const lines=value=>(value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ const item=schemes.find(s=>s.id===selected);
+ const categories=['All','Grant','Loan','Seed support'];
+ const filtered=schemes.filter(s=>(filter==='All'||(filter==='Grant'?s.support_type.toLowerCase().includes('grant'):filter==='Loan'?s.support_type.toLowerCase().includes('loan')||s.support_type.toLowerCase().includes('guarantee'):s.support_type.toLowerCase().includes('seed')))&&[s.name,s.department,s.stage,s.summary,s.eligible].join(' ').toLowerCase().includes(query.toLowerCase()));
+ const listSection=(heading,value)=><section key={heading} style={{marginTop:20}}><h3>{heading}</h3>{lines(value).length?<ul style={{paddingLeft:22,lineHeight:1.8,color:'#475467'}}>{lines(value).map((line,i)=><li key={i}>{line}</li>)}</ul>:<p style={{color:'#98a2b3'}}>Not added yet.</p>}</section>;
+ const field=(key,label,placeholder,required=true,multiline=false)=><div className="field" style={{gridColumn:multiline?'1 / -1':undefined}}><label>{label}{required?' *':''}</label>{multiline?<textarea rows={3} required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>:<input required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>}</div>;
+ return <div className="page-content module-page scheme-directory">
+  <section className="module-heading"><div><div className="eyebrow"><i/> PRIVATE SCHEME MANAGEMENT</div><h1>Startup Schemes</h1><p>Add and manage government funding schemes for your incubator account.</p></div><button type="button" className="btn primary" onClick={openAdd}><Plus size={16}/> Add Scheme</button></section>
+  {error&&<div className="panel" style={{padding:12,marginBottom:14,color:'#b42318'}}>{error}</div>}
+  {showForm?<section className="panel" style={{padding:22,marginBottom:18}}>
+   <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',marginBottom:18}}><div><h2 style={{margin:0}}>{editing?'Edit Scheme':'Add New Scheme'}</h2><p style={{margin:'6px 0 0',color:'#667085'}}>Only your account can view and manage these entries.</p></div><button type="button" className="btn secondary small" onClick={()=>setShowForm(false)}>Close</button></div>
+   <form onSubmit={save}>
+    <div className="form-grid">
+     {field('name','Scheme name','Enter official scheme name',true)}
+     {field('department','Department / Ministry','Enter department or ministry',true)}
+     {field('stage','Startup stage','Example: Idea to prototype',true)}
+     <div className="field"><label>Support type *</label><select required value={form.support_type} onChange={e=>update('support_type',e.target.value)}><option value="">Choose support type</option><option value="Grant">Grant</option><option value="Loan">Loan</option><option value="Seed support">Seed support</option></select><small style={{display:'block',color:'#667085',marginTop:6}}>Choose the funding category that matches the official scheme guidelines.</small></div>
+     {field('amount','Funding amount','Example: Up to ₹1 crore',true)}
+     {field('official_url','Official scheme website link','https://example.gov.in',true)}
+     {field('summary','Short description','Briefly explain the scheme',true,true)}
+     {field('eligible','Eligible startups','Who can apply?',true,true)}
+     <div className="field" style={{gridColumn:'1 / -1'}}><label>Scheme logo *</label><input type="file" accept="image/*" required={!String(form.logo||'').trim()} onChange={e=>readLogo(e.target.files?.[0])}/><small style={{display:'block',color:'#667085',marginTop:6}}>Required. Upload a clear image of the scheme logo. You cannot save a scheme without it.</small>{form.logo&&<div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}><img src={form.logo} alt="Scheme logo preview" style={{width:76,height:76,objectFit:'contain',border:'1px solid #e4e7ec',borderRadius:10,padding:6}}/><button type="button" className="btn secondary small" onClick={()=>update('logo','')}>Remove logo</button></div>}</div>
+     {field('focus_areas','Focus areas','Enter one focus area per line',true,true)}
+     {field('preferences','Eligibility and preferences','Enter criteria or preferences, one per line',true,true)}
+     {field('benefits','Benefits and programme support','Enter each benefit on a new line',true,true)}
+     {field('duration','Duration and timelines','Scheme validity, application window, project or repayment duration',true,true)}
+     {field('success_stories','Success stories','Add verified examples or write “No verified success stories published”',true,true)}
+     {field('partners','Partners / associated incubators','Enter confirmed partner names or write “Not applicable”',true,true)}
+     {field('application_process','How to apply','Enter application steps, one per line',true,true)}
+     {field('documents','Documents required','Enter document names or write “Not specified”',true,true)}
+     {field('note','Important notes','Add conditions or write “None” if there are no additional notes',true,true)}
+    </div>
+    <div className="modal-actions"><button type="button" className="btn secondary" onClick={()=>setShowForm(false)}>Cancel</button><button type="submit" className="btn primary" disabled={saving}>{saving?'Saving...':editing?'Save Changes':'Save Scheme'}</button></div>
+   </form>
+  </section>:item?<><button type="button" className="btn secondary small" onClick={()=>setSelected(null)} style={{marginBottom:16}}>← Back to my schemes</button><article className="panel" style={{padding:24}}>
+   <div style={{display:'flex',justifyContent:'space-between',gap:16,flexWrap:'wrap',alignItems:'flex-start'}}><div style={{display:'flex',gap:14,alignItems:'center'}}>{item.logo&&<img src={item.logo} alt="" style={{width:76,height:76,objectFit:'contain',borderRadius:12,border:'1px solid #eaecf0',padding:6}}/>}<div><span className="eyebrow">{item.support_type}</span><h2 style={{margin:'8px 0'}}>{item.name}</h2><p style={{color:'#667085',margin:0}}>{item.department}</p></div></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" className="btn secondary small" onClick={()=>openEdit(item)}><Pencil size={14}/> Edit</button><button type="button" className="btn secondary small" onClick={()=>remove(item)}><Trash2 size={14}/> Delete</button></div></div>
+   <div style={{padding:16,background:'#f7f9fc',borderRadius:12,margin:'18px 0'}}><small style={{color:'#667085',fontWeight:700}}>FUNDING / SUPPORT</small><h3 style={{margin:'6px 0'}}>{item.amount}</h3><p style={{margin:0,color:'#475467'}}>{item.summary}</p></div>
+   <p><strong>Support type:</strong> {item.support_type}</p><p><strong>Eligible startups:</strong> {item.eligible}</p>
+   {listSection('Focus areas',item.focus_areas)}
+   {listSection('Eligibility and preferences',item.preferences)}
+   {listSection('Benefits and programme support',item.benefits)}
+   {listSection('Duration and timelines',item.duration)}
+   {listSection('Success stories',item.success_stories)}
+   {listSection('Partners and associated incubators',item.partners)}
+   {listSection('How to apply',item.application_process)}
+   {listSection('Documents required',item.documents)}
+   {item.note&&<p style={{padding:14,background:'#fff8e8',borderRadius:10,color:'#805b16',lineHeight:1.6}}><strong>Important:</strong> {item.note}</p>}
+   {item.official_url&&<a className="btn primary" href={item.official_url} target="_blank" rel="noreferrer" style={{display:'inline-flex',textDecoration:'none',marginTop:8}}>Official scheme website <ArrowUpRight size={15}/></a>}
+  </article></>:<>
+   <section className="panel" style={{padding:20,marginBottom:18}}><div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',justifyContent:'space-between'}}><div><h2 style={{margin:0}}>Your saved schemes</h2><p style={{margin:'6px 0 0',color:'#667085'}}>These schemes are private to your signed-in account.</p></div><strong>{schemes.length} schemes</strong></div><label className="search-box" style={{marginTop:16,maxWidth:520}}><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your schemes..."/></label><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:14}}>{categories.map(c=><button type="button" key={c} className={'btn small '+(filter===c?'primary':'secondary')} onClick={()=>setFilter(c)}>{c}</button>)}</div></section>
+   {loading?<div className="panel" style={{padding:28,textAlign:'center',color:'#667085'}}>Loading your saved schemes...</div>:filtered.length?<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,300px),1fr))',gap:16}}>{filtered.map(s=><article className="panel" key={s.id} style={{padding:20,display:'flex',flexDirection:'column',gap:12}}><div style={{display:'flex',alignItems:'center',gap:12}}>{s.logo?<img src={s.logo} alt="" style={{width:58,height:58,objectFit:'contain',border:'1px solid #eaecf0',borderRadius:10,padding:5}}/>:<div style={{width:58,height:58,border:'1px dashed #d0d5dd',borderRadius:10,display:'grid',placeItems:'center',color:'#98a2b3'}}><Wallet size={22}/></div>}<div><span className="eyebrow">{s.support_type}</span><h3 style={{margin:'5px 0',lineHeight:1.35}}>{s.name}</h3></div></div><p style={{color:'#475467',lineHeight:1.65,margin:0}}>{s.summary}</p><div style={{padding:12,background:'#f7f9fc',borderRadius:10}}><small style={{color:'#667085'}}>SUPPORT</small><strong style={{display:'block',marginTop:4}}>{s.amount}</strong></div><p style={{fontSize:13,color:'#667085',margin:0}}><strong>Eligible startups:</strong> {s.eligible}</p><p style={{fontSize:13,margin:0}}><strong>Support type:</strong> {s.support_type}</p><a href={s.official_url} target="_blank" rel="noreferrer" style={{fontSize:13}}>Official scheme website <ArrowUpRight size={13}/></a><button type="button" className="btn secondary" onClick={()=>setSelected(s.id)} style={{marginTop:'auto',alignSelf:'flex-start'}}><Eye size={15}/> View Details</button></article>)}</div>:<div className="panel" style={{padding:32,textAlign:'center',color:'#667085'}}><Wallet size={28}/><h3>{schemes.length?'No schemes match your search.':'No schemes added yet'}</h3><p>Add a scheme manually. It will be saved privately to your account.</p><button type="button" className="btn primary" onClick={openAdd}><Plus size={16}/> Add Scheme</button></div>}
+  </>}
+ </div>;
+}
 
 function PartnersPage(){
  const categories=[
@@ -433,6 +538,7 @@ function PartnersPage(){
   reader.readAsDataURL(file);
  });
  const removeLogo=(category,index)=>setLogos(current=>{const next={...current,[category]:(current[category]||[]).filter((_,i)=>i!==index)};try{localStorage.setItem('startupsetu_partner_logos',JSON.stringify(next))}catch{}return next;});
+ const downloadLogo=async(logo,index)=>{try{const response=await fetch(logo.src);const blob=await response.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=logo.name||('partner-logo-'+(index+1));document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{window.open(logo.src,'_blank','noopener,noreferrer');}};
  return <div className="page-content module-page partners-page">
   <section className="partners-hero">
    <div className="partners-hero-copy"><span className="partners-kicker"><Sparkles size={13}/> ECOSYSTEM NETWORK</span><h1>Build stronger <em>partnerships.</em></h1><p>Bring the organizations behind your incubator together in one clear, organized space.</p><div className="partners-hero-meta"><span><Handshake size={15}/> Partner directory</span><span><CheckCircle2 size={15}/> Managed by your team</span></div></div>
@@ -441,7 +547,7 @@ function PartnersPage(){
   <div className="partners-section-heading"><div><span className="partners-kicker">DIRECTORY</span><h2>Explore partner categories</h2><p>Add logos to show the organizations supporting your incubator.</p></div></div>
   <div className="partner-category-list">{categories.map((category,index)=>{const Icon=category.icon;const items=logos[category.id]||[];return <section className={'partner-category partner-category-'+category.id} key={category.id}>
    <div className="partner-category-head"><div className="partner-category-title"><span className="partner-category-icon"><Icon size={20}/></span><div><span className="partner-category-tag">{category.tag}</span><h3>{category.title}</h3><p>{category.note}</p></div></div><div className="partner-category-actions"><span className="partner-item-count">{items.length} {items.length===1?'partner':'partners'}</span><label className="partner-upload"><Plus size={15}/> Upload logo<input type="file" accept="image/*" multiple onChange={e=>{addLogos(category.id,e.target.files);e.target.value=''}}/></label></div></div>
-   <div className="partner-logo-grid">{items.map((logo,i)=><div className="partner-logo-card" key={logo.name+'-'+i}><div className="partner-logo-image"><img src={logo.src} alt={logo.name}/></div><div className="partner-logo-caption"><span title={logo.name}>{logo.name}</span><button type="button" onClick={()=>removeLogo(category.id,i)} aria-label={'Delete '+logo.name} title="Delete logo"><X size={15}/></button></div></div>)}
+   <div className="partner-logo-grid">{items.map((logo,i)=><div className="partner-logo-card" key={logo.name+'-'+i}><div className="partner-logo-image"><img src={logo.src} alt={logo.name}/></div><div className="partner-logo-caption"><span title={logo.name}>{logo.name}</span><button type="button" className="partner-logo-download" onClick={()=>downloadLogo(logo,i)} aria-label={'Download '+logo.name} title="Download logo">Download</button><button type="button" onClick={()=>removeLogo(category.id,i)} aria-label={'Delete '+logo.name} title="Delete logo"><X size={15}/></button></div></div>)}
    {!items.length&&<label className="partner-empty-slot"><span className="partner-empty-icon"><Plus size={19}/></span><b>Add your first partner</b><small>Choose a logo image to display it here</small><input type="file" accept="image/*" multiple onChange={e=>{addLogos(category.id,e.target.files);e.target.value=''}}/></label>}</div>
   </section>})}</div>
  </div>
@@ -453,14 +559,14 @@ function CohortApplicationPage({onNotify,initialTab='create'}){
  useEffect(()=>setTab(initialTab),[initialTab]);
  const [cohorts,setCohorts]=useState([]),[cohortForm,setCohortForm]=useState({name:'',duration:'',vision:'',mission:''}),[selected,setSelected]=useState([]),[stageByName,setStageByName]=useState({}),[search,setSearch]=useState(''),[editing,setEditing]=useState(''),[profileNotes,setProfileNotes]=useState({});
  const [cohortsLoading,setCohortsLoading]=useState(true),[activeCohortId,setActiveCohortId]=useState(null);
- const token=localStorage.getItem('access_token');
+ const token=sessionStorage.getItem('access_token');
  const stages=['Documentation','MOU Signing','Setup Process','Setup Checklist','Completed'],apps=initialApplications,selectedApps=apps.filter(a=>selected.includes(a.name)),stageOf=name=>stageByName[name]??0;
  const Empty=({title,detail})=><div className="cohort-empty"><FolderKanban size={24}/><strong>{title}</strong><p>{detail}</p></div>;
  const loadCohorts=async()=>{if(!token){setCohortsLoading(false);return;}try{const response=await fetch(`${API_BASE_URL}/cohorts`,{headers:{Authorization:`Bearer ${token}`}});const data=await response.json().catch(()=>[]);if(!response.ok)throw new Error(data.detail||'Could not load saved cohorts.');setCohorts(Array.isArray(data)?data:[]);}catch(error){onNotify(error.message||'Could not load saved cohorts.');}finally{setCohortsLoading(false);}};
  useEffect(()=>{loadCohorts();},[]);
  const createCohort=async e=>{e.preventDefault();if(!token){onNotify('Please log in again to create a cohort.');return;}try{const response=await fetch(`${API_BASE_URL}/cohorts`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(cohortForm)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||'Cohort could not be saved.');setCohorts(old=>[data,...old]);setCohortForm({name:'',duration:'',vision:'',mission:''});setActiveCohortId(data.id);onNotify('Cohort saved successfully.');setTab('view');}catch(error){onNotify(error.message||'Cohort could not be saved.');}};
- const tabs=[['applications','Applications',ClipboardList],['view','View Cohorts',Eye],['create','Create Cohort',Plus],['selected','Selected Startups',Users],['onboarding','Onboarding',Layers],['onboarded','Onboarded',CheckCircle2]];
- return <div className="page-content module-page cohort-workspace"><section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Cohort Application</h1><p>Review applications, create cohorts, select startups and track onboarding.</p></div></section>
+ const tabs=[['applications','Applications',ClipboardList],['create','Create Cohort',Plus],['selected','Selected Startups',Users],['onboarding','Onboarding',Layers],['onboarded','Onboarded',CheckCircle2]];
+ return <div className="page-content module-page cohort-workspace"><section className="module-heading"><div><div className="eyebrow"><i/> INCUBATOR WORKSPACE</div><h1>Cohort Application</h1><p>Review applications, create cohorts, select startups and track onboarding.</p></div><button type="button" className="btn secondary cohort-view-button" onClick={()=>{setTab('view');loadCohorts();}}><Eye size={16}/>View Cohorts</button></section>
  <div className="cohort-tabs" role="tablist">{tabs.map(([id,label,Icon])=><button key={id} role="tab" aria-selected={tab===id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={17}/>{label}</button>)}</div>
  {tab==='applications'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Startup Applications</h2><p>Review applications and select startups for a cohort.</p></div><span className="cohort-count">{apps.length} applications</span></div><label className="search-box cohort-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search applications..."/></label><div className="table-scroll"><table><thead><tr><th>STARTUP</th><th>PROGRAM</th><th>RECEIVED</th><th>STATUS</th><th>SELECT</th></tr></thead><tbody>{apps.filter(a=>(a.name+' '+a.program).toLowerCase().includes(search.toLowerCase())).map(a=><tr key={a.name}><td><div className="startup-cell"><div className={'startup-logo '+a.color}>{a.initials}</div><div><strong>{a.name}</strong><small>{a.category}</small></div></div></td><td>{a.program}</td><td>{a.date}</td><td><span className={'status '+slug(a.status)}>{a.status}</span></td><td><button className={'btn small '+(selected.includes(a.name)?'secondary':'primary')} onClick={()=>setSelected(old=>old.includes(a.name)?old.filter(x=>x!==a.name):[...old,a.name])}>{selected.includes(a.name)?'Selected':'Select startup'}</button></td></tr>)}</tbody></table></div></section>}
   {tab==='view'&&<section className="panel cohort-panel">
@@ -470,7 +576,7 @@ function CohortApplicationPage({onNotify,initialTab='create'}){
     {cohorts.filter(c=>c.id===activeCohortId).map(c=><article className="saved-cohort-details" key={c.id}><div className="cohort-panel-head"><div><h3>{c.name}</h3><p>Saved cohort details</p></div><button type="button" className="btn secondary small" onClick={()=>setActiveCohortId(null)}>Close details</button></div><div className="form-grid"><div className="field"><label>Duration</label><p>{c.duration}</p></div><div className="field full"><label>Vision</label><p>{c.vision}</p></div><div className="field full"><label>Mission</label><p>{c.mission}</p></div></div></article>)}
    </div>}
   </section>}
- {tab==='create'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Create New Cohort</h2><p>Enter the cohort information before assigning selected startups.</p></div></div><form className="cohort-form" onSubmit={createCohort}><div className="field"><label>Cohort Name *</label><input required value={cohortForm.name} onChange={e=>setCohortForm({...cohortForm,name:e.target.value})} placeholder="Enter cohort name"/></div><div className="field"><label>Duration *</label><input required value={cohortForm.duration} onChange={e=>setCohortForm({...cohortForm,duration:e.target.value})} placeholder="Example: 6 months"/></div><div className="field"><label>Vision *</label><textarea required value={cohortForm.vision} onChange={e=>setCohortForm({...cohortForm,vision:e.target.value})} placeholder="Describe the cohort vision"/></div><div className="field"><label>Mission *</label><textarea required value={cohortForm.mission} onChange={e=>setCohortForm({...cohortForm,mission:e.target.value})} placeholder="Describe the cohort mission"/></div><div className="cohort-form-actions"><button type="submit" className="btn primary"><Plus size={16}/>Create Cohort</button></div></form>{cohorts.length>0&&<div className="cohort-created-list"><h3>Created Cohorts</h3>{cohorts.map(c=><div key={c.id}><strong>{c.name}</strong><span>{c.duration}</span></div>)}</div>}</section>}
+ {tab==='create'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Create New Cohort</h2><p>Enter the cohort information before assigning selected startups.</p></div></div><form className="cohort-form" onSubmit={createCohort}><div className="field"><label>Cohort Name *</label><input required value={cohortForm.name} onChange={e=>setCohortForm({...cohortForm,name:e.target.value})} placeholder="Enter cohort name"/></div><div className="field"><label>Duration *</label><input required value={cohortForm.duration} onChange={e=>setCohortForm({...cohortForm,duration:e.target.value})} placeholder="Example: 6 months"/></div><div className="field"><label>Vision *</label><textarea required value={cohortForm.vision} onChange={e=>setCohortForm({...cohortForm,vision:e.target.value})} placeholder="Describe the cohort vision"/></div><div className="field"><label>Mission *</label><textarea required value={cohortForm.mission} onChange={e=>setCohortForm({...cohortForm,mission:e.target.value})} placeholder="Describe the cohort mission"/></div><div className="cohort-form-actions"><button type="submit" className="btn primary"><Plus size={16}/>Create Cohort</button></div></form>{cohorts.length>0&&<div className="cohort-created-list"><h3>Created Cohorts</h3>{cohorts.map(c=><div key={c.id}><strong>{c.name}</strong><span>{c.duration}</span><button type="button" className="btn secondary small" onClick={()=>{setActiveCohortId(c.id);setTab('view');}}><Eye size={14}/>View</button></div>)}</div>}</section>}
  {tab==='selected'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Selected Startups</h2><p>View selected startup profiles and update their notes.</p></div><span className="cohort-count">{selectedApps.length} selected</span></div>{selectedApps.length?<div className="selected-startup-grid">{selectedApps.map(a=><article className="selected-startup-card" key={a.name}><div className="startup-cell"><div className={'startup-logo '+a.color}>{a.initials}</div><div><strong>{a.name}</strong><small>{a.category}</small></div></div><p>Applied to: {a.program}</p>{editing===a.name?<><textarea value={profileNotes[a.name]||''} onChange={e=>setProfileNotes({...profileNotes,[a.name]:e.target.value})} placeholder="Add profile notes or update details..."/><button className="btn primary small" onClick={()=>{setEditing('');onNotify('Startup profile notes updated.')}}>Save update</button></>:<div className="selected-card-actions"><button className="btn secondary small" onClick={()=>onNotify(a.name+' profile: '+a.category+'.')}><Eye size={14}/>View</button><button className="btn secondary small" onClick={()=>setEditing(a.name)}><Pencil size={14}/>Update</button></div>}</article>)}</div>:<Empty title="No startups selected" detail="Select startups in the Applications tab to view them here."/>}</section>}
  {tab==='onboarded'&&<section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Onboarded Startups</h2><p>Startups that have completed every onboarding stage.</p></div><span className="cohort-count">{selectedApps.filter(a=>stageOf(a.name)===4).length} onboarded</span></div>{selectedApps.filter(a=>stageOf(a.name)===4).length?<div className="selected-startup-grid">{selectedApps.filter(a=>stageOf(a.name)===4).map(a=><article className="selected-startup-card" key={a.name}><div className="startup-cell"><div className={'startup-logo '+a.color}>{a.initials}</div><div><strong>{a.name}</strong><small>{a.category}</small></div></div><p>Applied to: {a.program}</p><span className="cohort-stage-pill">Completed</span></article>)}</div>:<Empty title="No onboarded startups yet" detail="Move a selected startup to the Completed stage in Onboarding. It will appear here."/>}</section>}
  {tab==='onboarding'&&<div className="cohort-onboarding-layout"><section className="cohort-stat-grid">{[['Selected Startups',selectedApps.length],['Documentation',selectedApps.filter(a=>stageOf(a.name)===0).length],['MOU Pending',selectedApps.filter(a=>stageOf(a.name)===1).length],['Setup In Progress',selectedApps.filter(a=>stageOf(a.name)>=2&&stageOf(a.name)<4).length],['Completed',selectedApps.filter(a=>stageOf(a.name)===4).length]].map(([label,value])=><div className="cohort-stat" key={label}><strong>{value}</strong><span>{label}</span></div>)}</section><section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Onboarding Process</h2><p>Track the required onboarding stages.</p></div></div><div className="cohort-stage-list">{stages.map((stage,i)=><div className="cohort-stage" key={stage}><span className="cohort-stage-number">{i+1}</span><div><strong>{stage}</strong><small>{['Collect and verify required startup documents.','Complete the memorandum of understanding.','Coordinate infrastructure, tools and support.','Verify access, resources and setup tasks.','Confirm the startup is onboarded.'][i]}</small></div></div>)}</div></section><section className="panel cohort-panel"><div className="cohort-panel-head"><div><h2>Startup Onboarding Tracker</h2><p>Update the current stage for each selected startup.</p></div></div>{selectedApps.length?<div className="table-scroll"><table><thead><tr><th>STARTUP</th><th>CURRENT STAGE</th><th>UPDATE STAGE</th></tr></thead><tbody>{selectedApps.map(a=><tr key={a.name}><td><strong>{a.name}</strong></td><td><span className="cohort-stage-pill">{stages[stageOf(a.name)]}</span></td><td><select value={stageOf(a.name)} onChange={e=>setStageByName(old=>({...old,[a.name]:Number(e.target.value)}))}>{stages.map((x,i)=><option key={x} value={i}>{x}</option>)}</select></td></tr>)}</tbody></table></div>:<Empty title="No startups ready for onboarding" detail="Select startups from Applications first."/>}</section></div>}
