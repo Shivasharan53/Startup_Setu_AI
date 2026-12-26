@@ -108,7 +108,7 @@ export default function App(){
 
 function ReadOnlyViewPage({onOpenAdmin,onLogout}){
  const [menuOpen,setMenuOpen]=useState(false);
- const [section,setSection]=useState('profile');
+ const [section,setSection]=useState('overview');
  const [directory,setDirectory]=useState([]);
  const [selectedProfile,setSelectedProfile]=useState(null);
  const [people,setPeople]=useState([]);
@@ -151,7 +151,7 @@ function ReadOnlyViewPage({onOpenAdmin,onLogout}){
  ].filter(([,v])=>String(v||'').trim());
  const peopleGroups=[['leadership','Incubator Leadership'],['managing_team','Managing Team'],['board_advisor','Board of Advisors']];
  const choose=id=>{setSection(id);setMenuOpen(false);};
- const heading=items.find(x=>x.id===section)?.label||'Incubator Profile';
+ const heading=section==='overview'?'Dashboard':items.find(x=>x.id===section)?.label||'Incubator Profile';
  const Empty=({message='No saved records are available in this section yet.'})=><div className="view-empty"><FileText size={25}/><strong>No saved information</strong><p>{message}</p></div>;
  const imageUrl=value=>value?(value.startsWith('http')||value.startsWith('data:')?value:`${API_BASE_URL}${value}`):'';
  return <div className="view-page-shell">
@@ -166,6 +166,10 @@ function ReadOnlyViewPage({onOpenAdmin,onLogout}){
   <main className="view-page-content">
    <div className="view-page-heading"><span>READ-ONLY DIRECTORY</span><h1>{selectedProfile&&section==='profile'?selectedProfile.incubator_name:heading}</h1><p>{selectedProfile&&section==='profile'?'Complete incubator information and people.':section==='partners'?'Explore the organizations connected with this incubator.':'Browse incubators and view their saved profiles.'}</p></div>
    {loading?<div className="view-content-card"><p>Loading incubators...</p></div>:error&&!selectedProfile?<div className="view-content-card"><Empty message={error}/></div>:
+    section==='overview'?<div className="view-content-card view-overview-dashboard">
+     <div className="view-overview-welcome"><span>INCUBATOR OVERVIEW</span><h2>Explore your incubator workspace</h2><p>Select a section below to view the information saved by the incubator admin.</p></div>
+     <div className="view-overview-grid">{items.map(item=>{const Icon=item.icon;return <button type="button" className="view-overview-tile" key={item.id} onClick={()=>choose(item.id)}><span className="view-overview-icon"><Icon size={22}/></span><strong>{item.label}</strong><small>View saved details <ArrowUpRight size={13}/></small></button>})}</div>
+    </div>:
     section==='profile'?selectedProfile?<div className="view-content-card">
      <button className="view-back-button" onClick={()=>{setSelectedProfile(null);setPeople([]);setError('');}}><ChevronLeft size={16}/> Back to incubators</button>
      {detailLoading?<p>Loading full profile...</p>:<><div className="view-profile-hero">{selectedProfile.image_url?<img src={imageUrl(selectedProfile.image_url)} alt="Incubator logo"/>:<div className="view-profile-placeholder"><Building2 size={27}/></div>}<div><small>INCUBATOR PROFILE</small><h2>{selectedProfile.incubator_name||'Incubator'}</h2><p>{selectedProfile.organization_name||''}</p></div></div>
