@@ -389,73 +389,103 @@ function ModulePage({active,title,onNotify,onCreate,onEdit,onDelete,programs=[],
 
 
 function SchemeDirectory(){
- const schemes=[
-  {id:'prayas',name:'NIDHI PRAYAS 2.0',department:'Department of Science & Technology (DST)',stage:'Idea to prototype',type:'Prototype grant',amount:'Up to ₹20 lakh (PRAYAS Centre) / ₹40 lakh (Advanced PRAYAS Centre)',status:'Apply through participating centres when calls are open',summary:'Supports innovators in turning technology-based ideas into working prototypes, with access to prototyping facilities and incubation support.',eligibility:['Individual innovators and eligible early-stage startups with technology-based ideas.','For a recognised startup: incorporated in India, not more than five years old, and annual turnover not above ₹1 crore, as described in the 2026 scheme playbook.','The proposal should focus on developing a tangible prototype.'],support:['Level 1 PRAYAS Centres: grant support up to ₹20 lakh per innovator/startup.','Level 2 Advanced PRAYAS Centres: grant support up to ₹40 lakh per innovator/startup.','Access to prototyping facilities and centre-led support.'],apply:['Identify a participating PRAYAS Centre or Advanced PRAYAS Centre relevant to your technology.','Check that centre’s current call, eligibility rules and submission dates.','Submit the proposal and supporting documents using the centre’s stated process.'],documents:['Founder/innovator identity and contact details','Startup incorporation and DPIIT recognition documents, if applicable','Problem statement, innovation description and prototype plan','Technical and commercial feasibility, milestones and budget'],url:'https://nidhi-prayas.org/',source:'DST NIDHI PRAYAS 2.0 / Startup India Government Schemes Playbook (2026)',note:'Funding is competitive and routed through participating centres. The centre’s current call and official guidelines control.'},
-  {id:'ssp',name:'NIDHI Seed Support Program (NIDHI-SSP)',department:'Department of Science & Technology (DST)',stage:'Early stage to commercialisation',type:'Seed support through incubators',amount:'Up to ₹1 crore per eligible startup',status:'Apply to a supported incubator when it announces a call',summary:'Provides seed support through approved incubators to help promising startups bridge the gap between technology development and commercialisation.',eligibility:['Innovators and startups should approach a Startup Incubator or Technology Business Incubator supported under NIDHI-SSP.','The incubator assesses the startup and its proposal under the programme guidelines.','The support is intended for promising ideas, innovations and technologies with a path to market.'],support:['Up to ₹1 crore support may be provided to a deserving startup.','Funding is routed through the participating incubator and subject to its process, availability and approval.'],apply:['Review the official NIDHI-SSP information and list of supported incubators.','Contact a relevant incubator and check its open application calls.','Submit the proposal directly to the incubator following its instructions.'],documents:['Founder and company details','Incorporation and DPIIT recognition documents, if applicable','Business plan and technology/product description','Use-of-funds plan, milestones and financial projections'],url:'https://nidhi.dst.gov.in/nidhissp/',source:'Department of Science & Technology, NIDHI-SSP official page',note:'The ₹1 crore figure is a maximum programme support limit, not an assured grant. Incubator calls and evaluation determine actual support.'},
-  {id:'sisfs',name:'Startup India Seed Fund Scheme (SISFS)',department:'DPIIT, Ministry of Commerce & Industry',stage:'Proof of concept to market entry',type:'Grant and debt/convertible instruments',amount:'Up to ₹20 lakh grant + up to ₹50 lakh investment',status:'Startup application deadline passed: 31 May 2026',summary:'Seed assistance for proof of concept, prototype development, product trials, market entry and commercialisation, disbursed through selected incubators.',eligibility:['DPIIT-recognised startup incorporated not more than two years before the application date.','Technology should be used in the core product/service, business model, distribution or methodology.','Business idea should show market fit, viable commercialisation and scalability.','Indian promoter shareholding should be at least 51%; other scheme conditions and prior government support limits apply.'],support:['Grant up to ₹20 lakh for proof-of-concept validation, prototype development or product trials.','Investment up to ₹50 lakh through debt, convertible debentures or debt-linked instruments for market entry, commercialisation or scaling.'],apply:['The official portal states that the startup application deadline was 31 May 2026.','The portal says disbursements are ongoing; this does not mean new startup applications are open.','Check official notices for any future extension or new application window.'],documents:['DPIIT recognition certificate and incorporation proof','Founder/shareholding details','Pitch deck and product/technology description','Prototype, validation and market evidence','Milestone-based use-of-funds plan and financial information'],url:'https://seedfund.startupindia.gov.in/',source:'Official Startup India Seed Fund portal, FAQ and 2026 scheme playbook',note:'Applications closed on 31 May 2026 according to the official portal. Do not display this as currently open unless a new official notice changes the status.'},
-  {id:'cgss',name:'Credit Guarantee Scheme for Startups (CGSS)',department:'DPIIT, Ministry of Commerce & Industry',stage:'Debt finance / growth',type:'Credit guarantee, not a direct grant',amount:'Guarantee cover up to ₹20 crore per borrower',status:'Approach an eligible lending institution',summary:'Facilitates collateral-free debt funding to eligible startups by providing a government-backed guarantee to participating lenders. The loan is from the lender, not a grant paid directly by government.',eligibility:['DPIIT-recognised startups meeting the scheme and lender requirements.','The borrower must apply through a participating Member Institution or eligible lender.','The lender evaluates creditworthiness, repayment capacity and the proposed use of funds.'],support:['Credit guarantee cover for eligible loans, with the per-borrower ceiling expanded to ₹20 crore in FY 2025–26.','The guarantee reduces lender risk; it does not waive the startup’s repayment obligation.','Concessional guarantee fee provisions may apply to specified sectors under current rules.'],apply:['Contact a bank or financial institution participating in CGSS.','Ask the lender to assess the proposal under the Credit Guarantee Scheme for Startups.','Complete the lender’s due diligence and loan documentation.'],documents:['DPIIT recognition and incorporation documents','Business plan, financial statements and cash-flow projections','Bank statements and existing loan details','Promoter KYC and details of the proposed loan utilisation'],url:'https://www.startupindia.gov.in/',source:'Press Information Bureau, Government of India, 2026 update on CGSS',note:'This is a loan guarantee mechanism, not free funding. Final loan terms and eligibility are decided by the lending institution under the scheme.'},
-  {id:'mudra',name:'Pradhan Mantri Mudra Yojana (PMMY)',department:'Department of Financial Services, Ministry of Finance',stage:'Micro and small business',type:'Collateral-free business loan',amount:'Up to ₹20 lakh under Tarun Plus',status:'Apply through participating banks, NBFCs or MFIs',summary:'Provides institutional credit to eligible micro and small non-corporate, non-farm businesses for income-generating activities.',eligibility:['Eligible micro and small business owners in manufacturing, trading, services and specified agriculture-allied activities.','Tarun Plus is for borrowers who have successfully repaid a previous Tarun loan.','The lender assesses the applicant, business activity and repayment capacity.'],support:['Shishu: loans up to ₹50,000.','Kishor: above ₹50,000 and up to ₹5 lakh.','Tarun: above ₹5 lakh and up to ₹10 lakh.','Tarun Plus: above ₹10 lakh and up to ₹20 lakh for eligible borrowers who have repaid a Tarun loan.'],apply:['Choose a participating bank, NBFC or microfinance institution.','Discuss the suitable MUDRA loan category for the business.','Submit the lender’s application and supporting documents for assessment.'],documents:['Applicant KYC and address proof','Business proof and business activity details','Bank statements and available financial records','Quotation or working-capital estimate, as requested by the lender'],url:'https://www.mudra.org.in/',source:'Government of India / Press Information Bureau, PMMY scheme details',note:'MUDRA is a repayable loan, not a grant. Loan approval, amount and terms depend on lender assessment.'}
- ];
-
- const extraDetails={
-  prayas:{
-   focus:['Technology-based ideas converted into working prototypes.','Indigenous product innovation and deep-tech prototypes.','PRAYAS 2.0 also targets real-world validation and technology solutions to public-sector problem statements.'],
-   preferences:['PRAYAS Centres support technology-based innovations.','Advanced PRAYAS Centres focus on deep-tech and advanced prototypes.','Selection is competitive and depends on the centre call and technical evaluation.'],
-   duration:['Project duration: up to 15 months from first tranche under the 2026 PRAYAS 2.0 guidelines.','Extension: up to 6 additional months may be considered through the prescribed review process.','Application window: depends on the participating centre call.'],
-   partners:['Department of Science and Technology (DST), Government of India.','Society for Innovation and Entrepreneurship (SINE), IIT Bombay, serving as Programme Management Unit.','Participating PRAYAS Centres and Advanced PRAYAS Centres.'],
-   stories:['The official NIDHI site links programme information and participating-centre ecosystem; scheme-level named beneficiary stories are not listed in the source used here.']
-  },
-  ssp:{
-   focus:['Seed-stage support for promising innovations and technology-based startups.','Bridge support to help startups move toward market launch and growth.'],
-   preferences:['Innovators, entrepreneurs, students, researchers and startups may approach supported incubators.','The incubator evaluates the proposal under NIDHI-SSP guidelines and its own announced call.'],
-   duration:['No single standard startup project or repayment duration is stated on the official NIDHI-SSP overview page.','Incubator application calls are periodic; check the selected incubator for its current window.'],
-   partners:['Department of Science and Technology (DST).','DST-supported Startup Incubators and Technology Business Incubators (TBIs).'],
-   stories:['The official NIDHI-SSP page publishes a compendium titled “75 Promising Startups”; individual success outcomes should be checked in that compendium.']
-  },
-  sisfs:{
-   focus:['Proof-of-concept validation, prototype development and product trials.','Market entry, commercialisation and scaling.'],
-   preferences:['DPIIT-recognised startup incorporated not more than 2 years before application.','Technology should be central to the product, service, business model, distribution or methodology.','Preference sectors include social impact, waste and water management, financial inclusion, education, agriculture, food processing, biotechnology, healthcare, energy, mobility, defence, space, railways, oil and gas, and textiles.'],
-   duration:['Startup application deadline shown on the official portal: 31 May 2026; the window is closed as of 26 December 2026 unless a new official notice is issued.','Grant support is released in milestone-based instalments.','Debt/convertible instrument tenure: set at sanction and not more than 60 months; moratorium up to 12 months may be provided.','Incubators are required to utilise the allocated fund within 3 years of receiving the first instalment.'],
-   partners:['DPIIT, Ministry of Commerce and Industry.','Eligible government-supported and non-government-supported incubators selected under SISFS.'],
-   stories:['The official SISFS portal provides programme information and beneficiary/incubator processes; a verified named success-story list was not available in the official pages consulted.']
-  },
-  cgss:{
-   focus:['Facilitating debt finance for DPIIT-recognised startups.','Reducing lender risk through a government-backed credit guarantee; this is not a direct grant.'],
-   preferences:['DPIIT-recognised startups meeting scheme conditions.','Applications are assessed by participating Member Institutions/lenders, including creditworthiness and repayment capacity.'],
-   duration:['Loan tenure and repayment schedule are determined by the participating lender and the sanction terms.','No single universal repayment period is stated on the general Startup India scheme page.'],
-   partners:['DPIIT, Ministry of Commerce and Industry.','Participating Member Institutions and eligible lending institutions.'],
-   stories:['A consolidated official scheme-level success-story list was not found in the source consulted.']
-  },
-  mudra:{
-   focus:['Income-generating micro and small business activities in manufacturing, trading and services.','Specified agriculture-allied activities eligible under PMMY.'],
-   preferences:['Shishu, Kishor and Tarun categories are based on loan size.','Tarun Plus is for eligible borrowers who have successfully repaid a previous Tarun loan.','Final assessment depends on the participating lender and borrower repayment capacity.'],
-   duration:['Repayment period is fixed by the bank, NBFC or MFI based on the loan, activity and cash flow.','There is no single universal PMMY repayment tenure applicable to every borrower.'],
-   partners:['Department of Financial Services, Ministry of Finance.','Participating banks, Non-Banking Financial Companies (NBFCs) and Microfinance Institutions (MFIs).'],
-   stories:['A verified named PMMY success-story list was not available in the official scheme source consulted.']
-  }
- };
+ const emptyForm={name:'',department:'',stage:'',support_type:'',amount:'',eligible:'',summary:'',logo:'',official_url:'',focus_areas:'',preferences:'',benefits:'',duration:'',success_stories:'',partners:'',application_process:'',documents:'',note:''};
+ const [schemes,setSchemes]=useState([]);
  const [query,setQuery]=useState('');
  const [selected,setSelected]=useState(null);
  const [filter,setFilter]=useState('All');
- const categories=['All','Grant','Loan','Seed support'];
- const filtered=schemes.filter(s=>(filter==='All'||(filter==='Grant'?s.type.toLowerCase().includes('grant'):filter==='Loan'?s.type.toLowerCase().includes('loan')||s.type.toLowerCase().includes('guarantee'):s.type.toLowerCase().includes('seed')))&&[s.name,s.department,s.stage,s.summary].join(' ').toLowerCase().includes(query.toLowerCase()));
+ const [showForm,setShowForm]=useState(false);
+ const [editing,setEditing]=useState(null);
+ const [form,setForm]=useState(emptyForm);
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ const [error,setError]=useState('');
+ const token=sessionStorage.getItem('access_token');
+ const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+ const loadSchemes=async()=>{
+  setLoading(true);setError('');
+  try{const response=await fetch(API_BASE_URL+'/schemes',{headers:{Authorization:'Bearer '+token}});const data=await response.json();if(!response.ok)throw new Error(data.detail||'Unable to load your schemes.');setSchemes(data);}
+  catch(e){setError(e.message||'Unable to load schemes.');}
+  finally{setLoading(false);}
+ };
+ useEffect(()=>{loadSchemes();},[]);
+ const update=(key,value)=>setForm(current=>({...current,[key]:value}));
+ const openAdd=()=>{setEditing(null);setForm(emptyForm);setShowForm(true);setSelected(null);};
+ const openEdit=scheme=>{setEditing(scheme);setForm({...emptyForm,...scheme});setShowForm(true);};
+ const save=async e=>{
+  e.preventDefault();setSaving(true);setError('');
+  try{
+   const url=editing?API_BASE_URL+'/schemes/'+editing.id:API_BASE_URL+'/schemes';
+   const response=await fetch(url,{method:editing?'PUT':'POST',headers,body:JSON.stringify(form)});
+   const data=await response.json();if(!response.ok)throw new Error(data.detail||'Could not save this scheme.');
+   await loadSchemes();setSelected(data.id);setShowForm(false);setEditing(null);
+  }catch(e){setError(e.message||'Could not save this scheme.');}
+  finally{setSaving(false);}
+ };
+ const remove=async scheme=>{
+  if(!window.confirm('Delete "'+scheme.name+'" permanently?'))return;
+  setError('');
+  try{const response=await fetch(API_BASE_URL+'/schemes/'+scheme.id,{method:'DELETE',headers:{Authorization:'Bearer '+token}});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.detail||'Could not delete this scheme.');}setSchemes(old=>old.filter(item=>item.id!==scheme.id));setSelected(null);}
+  catch(e){setError(e.message||'Could not delete this scheme.');}
+ };
+ const readLogo=file=>{
+  if(!file)return;
+  if(!file.type.startsWith('image/')){setError('Please choose an image file for the scheme logo.');return;}
+  if(file.size>1500000){setError('Please choose a logo smaller than 1.5 MB.');return;}
+  const reader=new FileReader();reader.onload=()=>update('logo',String(reader.result||''));reader.readAsDataURL(file);
+ };
+ const lines=value=>(value||'').split('\n').map(x=>x.trim()).filter(Boolean);
  const item=schemes.find(s=>s.id===selected);
+ const categories=['All','Grant','Loan','Seed support'];
+ const filtered=schemes.filter(s=>(filter==='All'||(filter==='Grant'?s.support_type.toLowerCase().includes('grant'):filter==='Loan'?s.support_type.toLowerCase().includes('loan')||s.support_type.toLowerCase().includes('guarantee'):s.support_type.toLowerCase().includes('seed')))&&[s.name,s.department,s.stage,s.summary,s.eligible].join(' ').toLowerCase().includes(query.toLowerCase()));
+ const listSection=(heading,value)=><section key={heading} style={{marginTop:20}}><h3>{heading}</h3>{lines(value).length?<ul style={{paddingLeft:22,lineHeight:1.8,color:'#475467'}}>{lines(value).map((line,i)=><li key={i}>{line}</li>)}</ul>:<p style={{color:'#98a2b3'}}>Not added yet.</p>}</section>;
+ const field=(key,label,placeholder,required=false,multiline=false)=><div className="field" style={{gridColumn:multiline?'1 / -1':undefined}}><label>{label}{required?' *':''}</label>{multiline?<textarea rows={3} required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>:<input required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>}</div>;
  return <div className="page-content module-page scheme-directory">
-  <section className="module-heading"><div><div className="eyebrow"><i/> GOVERNMENT FUNDING DIRECTORY</div><h1>Startup Schemes</h1><p>Explore government grants, seed support and credit programmes. Check each scheme’s current application window before applying.</p></div></section>
-  {item?<><button type="button" className="btn secondary small" onClick={()=>setSelected(null)} style={{marginBottom:16}}>← Back to all schemes</button><article className="panel" style={{padding:24}}>
-   <div style={{display:'flex',justifyContent:'space-between',gap:16,flexWrap:'wrap',alignItems:'flex-start'}}><div><span className="eyebrow">{item.stage}</span><h2 style={{margin:'8px 0'}}>{item.name}</h2><p style={{color:'#667085'}}>{item.department}</p></div><span className="status" style={{padding:'8px 12px',borderRadius:20,background:'#eef4ff',color:'#2457a6'}}>{item.type}</span></div>
-   <div style={{padding:16,background:'#f7f9fc',borderRadius:12,margin:'16px 0'}}><small style={{color:'#667085',fontWeight:700}}>MAXIMUM SUPPORT / FINANCING</small><h3 style={{margin:'6px 0'}}>{item.amount}</h3><p style={{margin:0,color:'#475467'}}>{item.summary}</p></div>
-   <p><strong>Application status:</strong> {item.status}</p>
-   {[[ 'Focus areas',extraDetails[item.id].focus],['Eligibility criteria',item.eligibility],['Eligibility preferences',extraDetails[item.id].preferences],['Benefits and assistance',item.support],['Duration and timelines',extraDetails[item.id].duration],['Success stories',extraDetails[item.id].stories],['Partners and implementing organisations',extraDetails[item.id].partners],['How to apply',item.apply],['Documents commonly requested',item.documents]].map(([heading,lines])=><section key={heading} style={{marginTop:22}}><h3>{heading}</h3><ul style={{paddingLeft:22,lineHeight:1.8,color:'#475467'}}>{lines.map(line=><li key={line}>{line}</li>)}</ul></section>)}
-
-   <p style={{padding:14,background:'#fff8e8',borderRadius:10,color:'#805b16',lineHeight:1.6}}><strong>Important:</strong> {item.note}</p>
-   <p style={{fontSize:12,color:'#667085'}}>Source: {item.source}</p><a className="btn primary" href={item.url} target="_blank" rel="noreferrer" style={{display:'inline-flex',textDecoration:'none',marginTop:8}}>Official scheme website <ArrowUpRight size={15}/></a>
+  <section className="module-heading"><div><div className="eyebrow"><i/> PRIVATE SCHEME MANAGEMENT</div><h1>Startup Schemes</h1><p>Add and manage government funding schemes for your incubator account.</p></div><button type="button" className="btn primary" onClick={openAdd}><Plus size={16}/> Add Scheme</button></section>
+  {error&&<div className="panel" style={{padding:12,marginBottom:14,color:'#b42318'}}>{error}</div>}
+  {showForm?<section className="panel" style={{padding:22,marginBottom:18}}>
+   <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',marginBottom:18}}><div><h2 style={{margin:0}}>{editing?'Edit Scheme':'Add New Scheme'}</h2><p style={{margin:'6px 0 0',color:'#667085'}}>Only your account can view and manage these entries.</p></div><button type="button" className="btn secondary small" onClick={()=>setShowForm(false)}>Close</button></div>
+   <form onSubmit={save}>
+    <div className="form-grid">
+     {field('name','Scheme name','Enter official scheme name',true)}
+     {field('department','Department / Ministry','Enter department or ministry')}
+     {field('stage','Startup stage','Example: Idea to prototype')}
+     {field('support_type','Support type','Example: Seed Support Program',true)}
+     {field('amount','Funding amount','Example: Up to ₹1 crore',true)}
+     {field('official_url','Official scheme website link','https://example.gov.in',true)}
+     {field('summary','Short description','Briefly explain the scheme',true,true)}
+     {field('eligible','Eligible startups','Who can apply?',true,true)}
+     <div className="field" style={{gridColumn:'1 / -1'}}><label>Scheme logo</label><input type="file" accept="image/*" onChange={e=>readLogo(e.target.files?.[0])}/>{form.logo&&<div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}><img src={form.logo} alt="Scheme logo preview" style={{width:76,height:76,objectFit:'contain',border:'1px solid #e4e7ec',borderRadius:10,padding:6}}/><button type="button" className="btn secondary small" onClick={()=>update('logo','')}>Remove logo</button></div>}</div>
+     {field('focus_areas','Focus areas','Enter one focus area per line',false,true)}
+     {field('preferences','Eligibility and preferences','Enter criteria or preferences, one per line',false,true)}
+     {field('benefits','Benefits and programme support','Enter each benefit on a new line',false,true)}
+     {field('duration','Duration and timelines','Scheme validity, application window, project or repayment duration',false,true)}
+     {field('success_stories','Success stories','Add verified examples or links',false,true)}
+     {field('partners','Partners / associated incubators','Enter partner names, one per line',false,true)}
+     {field('application_process','How to apply','Enter application steps, one per line',false,true)}
+     {field('documents','Documents required','Enter document names, one per line',false,true)}
+     {field('note','Important notes','Add conditions or funding clarifications',false,true)}
+    </div>
+    <div className="modal-actions"><button type="button" className="btn secondary" onClick={()=>setShowForm(false)}>Cancel</button><button type="submit" className="btn primary" disabled={saving}>{saving?'Saving...':editing?'Save Changes':'Save Scheme'}</button></div>
+   </form>
+  </section>:item?<><button type="button" className="btn secondary small" onClick={()=>setSelected(null)} style={{marginBottom:16}}>← Back to my schemes</button><article className="panel" style={{padding:24}}>
+   <div style={{display:'flex',justifyContent:'space-between',gap:16,flexWrap:'wrap',alignItems:'flex-start'}}><div style={{display:'flex',gap:14,alignItems:'center'}}>{item.logo&&<img src={item.logo} alt="" style={{width:76,height:76,objectFit:'contain',borderRadius:12,border:'1px solid #eaecf0',padding:6}}/>}<div><span className="eyebrow">{item.stage||item.support_type}</span><h2 style={{margin:'8px 0'}}>{item.name}</h2><p style={{color:'#667085',margin:0}}>{item.department}</p></div></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button type="button" className="btn secondary small" onClick={()=>openEdit(item)}><Pencil size={14}/> Edit</button><button type="button" className="btn secondary small" onClick={()=>remove(item)}><Trash2 size={14}/> Delete</button></div></div>
+   <div style={{padding:16,background:'#f7f9fc',borderRadius:12,margin:'18px 0'}}><small style={{color:'#667085',fontWeight:700}}>FUNDING / SUPPORT</small><h3 style={{margin:'6px 0'}}>{item.amount}</h3><p style={{margin:0,color:'#475467'}}>{item.summary}</p></div>
+   <p><strong>Support type:</strong> {item.support_type}</p><p><strong>Eligible startups:</strong> {item.eligible}</p>
+   {listSection('Focus areas',item.focus_areas)}
+   {listSection('Eligibility and preferences',item.preferences)}
+   {listSection('Benefits and programme support',item.benefits)}
+   {listSection('Duration and timelines',item.duration)}
+   {listSection('Success stories',item.success_stories)}
+   {listSection('Partners and associated incubators',item.partners)}
+   {listSection('How to apply',item.application_process)}
+   {listSection('Documents required',item.documents)}
+   {item.note&&<p style={{padding:14,background:'#fff8e8',borderRadius:10,color:'#805b16',lineHeight:1.6}}><strong>Important:</strong> {item.note}</p>}
+   {item.official_url&&<a className="btn primary" href={item.official_url} target="_blank" rel="noreferrer" style={{display:'inline-flex',textDecoration:'none',marginTop:8}}>Official scheme website <ArrowUpRight size={15}/></a>}
   </article></>:<>
-   <section className="panel" style={{padding:20,marginBottom:18}}><div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',justifyContent:'space-between'}}><div><h2 style={{margin:0}}>Find the right support</h2><p style={{margin:'6px 0 0',color:'#667085'}}>Five schemes with eligibility, support and application guidance.</p></div><strong>{schemes.length} schemes</strong></div><label className="search-box" style={{marginTop:16,maxWidth:520}}><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by scheme, department or stage..."/></label><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:14}}>{categories.map(c=><button type="button" key={c} className={'btn small '+(filter===c?'primary':'secondary')} onClick={()=>setFilter(c)}>{c}</button>)}</div></section>
-   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,300px),1fr))',gap:16}}>{filtered.map(s=><article className="panel" key={s.id} style={{padding:20,display:'flex',flexDirection:'column',gap:12}}><div><span className="eyebrow">{s.stage}</span><h3 style={{margin:'8px 0',lineHeight:1.35}}>{s.name}</h3><p style={{fontSize:13,color:'#667085',margin:0}}>{s.department}</p></div><p style={{color:'#475467',lineHeight:1.65,margin:0}}>{s.summary}</p><div style={{padding:12,background:'#f7f9fc',borderRadius:10}}><small style={{color:'#667085'}}>SUPPORT</small><strong style={{display:'block',marginTop:4}}>{s.amount}</strong></div><p style={{fontSize:12,color:'#667085',margin:0}}><strong>Status:</strong> {s.status}</p><button type="button" className="btn secondary" onClick={()=>setSelected(s.id)} style={{marginTop:'auto',alignSelf:'flex-start'}}><Eye size={15}/> View Details</button></article>)}</div>
-   {!filtered.length&&<div className="panel" style={{padding:28,textAlign:'center',color:'#667085'}}>No schemes match your search.</div>}
+   <section className="panel" style={{padding:20,marginBottom:18}}><div style={{display:'flex',gap:12,alignItems:'center',flexWrap:'wrap',justifyContent:'space-between'}}><div><h2 style={{margin:0}}>Your saved schemes</h2><p style={{margin:'6px 0 0',color:'#667085'}}>These schemes are private to your signed-in account.</p></div><strong>{schemes.length} schemes</strong></div><label className="search-box" style={{marginTop:16,maxWidth:520}}><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your schemes..."/></label><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:14}}>{categories.map(c=><button type="button" key={c} className={'btn small '+(filter===c?'primary':'secondary')} onClick={()=>setFilter(c)}>{c}</button>)}</div></section>
+   {loading?<div className="panel" style={{padding:28,textAlign:'center',color:'#667085'}}>Loading your saved schemes...</div>:filtered.length?<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,300px),1fr))',gap:16}}>{filtered.map(s=><article className="panel" key={s.id} style={{padding:20,display:'flex',flexDirection:'column',gap:12}}><div style={{display:'flex',alignItems:'center',gap:12}}>{s.logo?<img src={s.logo} alt="" style={{width:58,height:58,objectFit:'contain',border:'1px solid #eaecf0',borderRadius:10,padding:5}}/>:<div style={{width:58,height:58,border:'1px dashed #d0d5dd',borderRadius:10,display:'grid',placeItems:'center',color:'#98a2b3'}}><Wallet size={22}/></div>}<div><span className="eyebrow">{s.stage||s.support_type}</span><h3 style={{margin:'5px 0',lineHeight:1.35}}>{s.name}</h3></div></div><p style={{color:'#475467',lineHeight:1.65,margin:0}}>{s.summary}</p><div style={{padding:12,background:'#f7f9fc',borderRadius:10}}><small style={{color:'#667085'}}>SUPPORT</small><strong style={{display:'block',marginTop:4}}>{s.amount}</strong></div><p style={{fontSize:13,color:'#667085',margin:0}}><strong>Eligible startups:</strong> {s.eligible}</p><p style={{fontSize:13,margin:0}}><strong>Support type:</strong> {s.support_type}</p><a href={s.official_url} target="_blank" rel="noreferrer" style={{fontSize:13}}>Official scheme website <ArrowUpRight size={13}/></a><button type="button" className="btn secondary" onClick={()=>setSelected(s.id)} style={{marginTop:'auto',alignSelf:'flex-start'}}><Eye size={15}/> View Details</button></article>)}</div>:<div className="panel" style={{padding:32,textAlign:'center',color:'#667085'}}><Wallet size={28}/><h3>{schemes.length?'No schemes match your search.':'No schemes added yet'}</h3><p>Add a scheme manually. It will be saved privately to your account.</p><button type="button" className="btn primary" onClick={openAdd}><Plus size={16}/> Add Scheme</button></div>}
   </>}
-  <p style={{fontSize:12,color:'#667085',marginTop:18}}>Information is a guide, not an approval or funding promise. Scheme guidelines, calls, eligibility and deadlines can change. Always confirm on the official portal before applying. Documents listed are commonly requested, not a universal official checklist.</p>
  </div>;
 }
 
