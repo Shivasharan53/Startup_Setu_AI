@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class SchemeBase(BaseModel):
@@ -11,6 +11,13 @@ class SchemeBase(BaseModel):
     eligible: str = Field(min_length=2)
     summary: str = Field(min_length=2)
     logo: str = Field(min_length=1)
+
+    @field_validator('logo')
+    @classmethod
+    def logo_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError('Scheme logo is required. Upload a logo image.')
+        return value
     official_url: str = Field(min_length=8, max_length=1000)
     focus_areas: str = Field(min_length=2)
     preferences: str = Field(min_length=2)
