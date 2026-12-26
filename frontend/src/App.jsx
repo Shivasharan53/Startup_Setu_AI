@@ -439,7 +439,7 @@ function SchemeDirectory(){
  const categories=['All','Grant','Loan','Seed support'];
  const filtered=schemes.filter(s=>(filter==='All'||(filter==='Grant'?s.support_type.toLowerCase().includes('grant'):filter==='Loan'?s.support_type.toLowerCase().includes('loan')||s.support_type.toLowerCase().includes('guarantee'):s.support_type.toLowerCase().includes('seed')))&&[s.name,s.department,s.stage,s.summary,s.eligible].join(' ').toLowerCase().includes(query.toLowerCase()));
  const listSection=(heading,value)=><section key={heading} style={{marginTop:20}}><h3>{heading}</h3>{lines(value).length?<ul style={{paddingLeft:22,lineHeight:1.8,color:'#475467'}}>{lines(value).map((line,i)=><li key={i}>{line}</li>)}</ul>:<p style={{color:'#98a2b3'}}>Not added yet.</p>}</section>;
- const field=(key,label,placeholder,required=false,multiline=false)=><div className="field" style={{gridColumn:multiline?'1 / -1':undefined}}><label>{label}{required?' *':''}</label>{multiline?<textarea rows={3} required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>:<input required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>}</div>;
+ const field=(key,label,placeholder,required=true,multiline=false)=><div className="field" style={{gridColumn:multiline?'1 / -1':undefined}}><label>{label}{required?' *':''}</label>{multiline?<textarea rows={3} required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>:<input required={required} value={form[key]||''} onChange={e=>update(key,e.target.value)} placeholder={placeholder}/>}</div>;
  return <div className="page-content module-page scheme-directory">
   <section className="module-heading"><div><div className="eyebrow"><i/> PRIVATE SCHEME MANAGEMENT</div><h1>Startup Schemes</h1><p>Add and manage government funding schemes for your incubator account.</p></div><button type="button" className="btn primary" onClick={openAdd}><Plus size={16}/> Add Scheme</button></section>
   {error&&<div className="panel" style={{padding:12,marginBottom:14,color:'#b42318'}}>{error}</div>}
@@ -448,23 +448,23 @@ function SchemeDirectory(){
    <form onSubmit={save}>
     <div className="form-grid">
      {field('name','Scheme name','Enter official scheme name',true)}
-     {field('department','Department / Ministry','Enter department or ministry')}
-     {field('stage','Startup stage','Example: Idea to prototype')}
+     {field('department','Department / Ministry','Enter department or ministry',true)}
+     {field('stage','Startup stage','Example: Idea to prototype',true)}
      {field('support_type','Support type','Example: Seed Support Program',true)}
      {field('amount','Funding amount','Example: Up to ₹1 crore',true)}
      {field('official_url','Official scheme website link','https://example.gov.in',true)}
      {field('summary','Short description','Briefly explain the scheme',true,true)}
      {field('eligible','Eligible startups','Who can apply?',true,true)}
-     <div className="field" style={{gridColumn:'1 / -1'}}><label>Scheme logo</label><input type="file" accept="image/*" onChange={e=>readLogo(e.target.files?.[0])}/>{form.logo&&<div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}><img src={form.logo} alt="Scheme logo preview" style={{width:76,height:76,objectFit:'contain',border:'1px solid #e4e7ec',borderRadius:10,padding:6}}/><button type="button" className="btn secondary small" onClick={()=>update('logo','')}>Remove logo</button></div>}</div>
-     {field('focus_areas','Focus areas','Enter one focus area per line',false,true)}
-     {field('preferences','Eligibility and preferences','Enter criteria or preferences, one per line',false,true)}
-     {field('benefits','Benefits and programme support','Enter each benefit on a new line',false,true)}
-     {field('duration','Duration and timelines','Scheme validity, application window, project or repayment duration',false,true)}
-     {field('success_stories','Success stories','Add verified examples or links',false,true)}
-     {field('partners','Partners / associated incubators','Enter partner names, one per line',false,true)}
-     {field('application_process','How to apply','Enter application steps, one per line',false,true)}
-     {field('documents','Documents required','Enter document names, one per line',false,true)}
-     {field('note','Important notes','Add conditions or funding clarifications',false,true)}
+     <div className="field" style={{gridColumn:'1 / -1'}}><label>Scheme logo</label><input type="file" accept="image/*" required={!form.logo} onChange={e=>readLogo(e.target.files?.[0])}/>{form.logo&&<div style={{display:'flex',alignItems:'center',gap:12,marginTop:10}}><img src={form.logo} alt="Scheme logo preview" style={{width:76,height:76,objectFit:'contain',border:'1px solid #e4e7ec',borderRadius:10,padding:6}}/><button type="button" className="btn secondary small" onClick={()=>update('logo','')}>Remove logo</button></div>}</div>
+     {field('focus_areas','Focus areas','Enter one focus area per line',true,true)}
+     {field('preferences','Eligibility and preferences','Enter criteria or preferences, one per line',true,true)}
+     {field('benefits','Benefits and programme support','Enter each benefit on a new line',true,true)}
+     {field('duration','Duration and timelines','Scheme validity, application window, project or repayment duration',true,true)}
+     {field('success_stories','Success stories','Add verified examples or write “No verified success stories published”',true,true)}
+     {field('partners','Partners / associated incubators','Enter confirmed partner names or write “Not applicable”',true,true)}
+     {field('application_process','How to apply','Enter application steps, one per line',true,true)}
+     {field('documents','Documents required','Enter document names or write “Not specified”',true,true)}
+     {field('note','Important notes','Add conditions or write “None” if there are no additional notes',true,true)}
     </div>
     <div className="modal-actions"><button type="button" className="btn secondary" onClick={()=>setShowForm(false)}>Cancel</button><button type="submit" className="btn primary" disabled={saving}>{saving?'Saving...':editing?'Save Changes':'Save Scheme'}</button></div>
    </form>
