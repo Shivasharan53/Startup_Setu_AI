@@ -1260,3 +1260,37 @@ a:focus-visible {
 .partner-category-government .partner-category-icon{background:#edf3ff;color:#416bc4}.partner-category-corporate .partner-category-icon{background:#eaf5f2;color:#32816b}.partner-category-healthcare .partner-category-icon{background:#fff0ef;color:#c56d69}.partner-category-investment .partner-category-icon{background:#fff5e8;color:#b47b34}.partner-category-ecosystem .partner-category-icon{background:#f3efff;color:#795eb6}.partner-category-csr .partner-category-icon{background:#edf6ee;color:#56865e}
 @media(max-width:900px){.partner-category-list{grid-template-columns:1fr}.partners-hero{padding:30px 28px}.partners-hero-art{flex-basis:180px;transform:scale(.88)}}
 @media(max-width:600px){.partners-hero{min-height:0;padding:27px 22px}.partners-hero-art{display:none}.partners-hero h1{font-size:29px}.partners-overview{grid-template-columns:1fr 1fr;margin-bottom:27px}.partners-overview-note{grid-column:1/-1}.partners-section-heading{align-items:flex-start}.partners-section-heading h2{font-size:19px}.partner-category{padding:16px}.partner-category-head{align-items:flex-start;flex-direction:column}.partner-category-actions{width:100%;justify-content:space-between}.partner-logo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Mentor management */
+.mentor-management-page{max-width:1450px}
+.mentor-summary{display:flex;gap:10px;flex-wrap:wrap}
+.mentor-summary span{border:1px solid #e8edf4;border-radius:9px;padding:9px 13px;color:#758197;font-size:10px;background:#fff}
+.mentor-summary strong{display:block;font:800 18px Manrope,sans-serif;color:#29364c;margin-bottom:2px}
+.mentor-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 17px;border-bottom:1px solid #e9edf4;padding-bottom:10px}
+.mentor-tabs button{border:1px solid #e5eaf1;background:#fff;color:#647187;border-radius:7px;padding:10px 14px;font-size:11px;font-weight:700}
+.mentor-tabs button.selected{background:#edf2ff;border-color:#cdd8fa;color:#3159c9}
+.mentor-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.mentor-form-panel,.mentor-list-panel{padding:20px}
+.mentor-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:17px}
+.mentor-panel-heading h2{font:800 15px Manrope,sans-serif;color:#29364c;margin:0}
+.mentor-panel-heading p{font-size:10px;color:#8994a5;margin:6px 0 0}
+.mentor-form-panel .field label{font-size:10px}
+.mentor-form-panel .field input,.mentor-form-panel .field select,.mentor-form-panel .field textarea{font-size:11px;padding:11px}
+.mentor-form-panel .field textarea{min-height:85px}
+.mentor-form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.mentor-record{border:1px solid #edf0f5;border-radius:9px;padding:13px;margin-top:10px}
+.mentor-record-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mentor-record-top strong{font:700 12px Manrope,sans-serif;color:#344157}
+.mentor-type-tag{font-size:9px;font-weight:700;color:#536fbd;background:#f0f3fc;border-radius:5px;padding:5px 7px;white-space:nowrap}
+.mentor-record p,.mentor-record small{display:block;font-size:10px;color:#778398;line-height:1.6;margin:7px 0 0;overflow-wrap:anywhere}
+.mentor-record a{display:inline-flex;align-items:center;gap:4px;color:#4569cc;font-size:10px;font-weight:700;text-decoration:none;margin-top:8px}
+.mentor-record details{border-top:1px solid #eef1f5;margin-top:10px;padding-top:9px;color:#69768a;font-size:10px}
+.mentor-record summary{cursor:pointer;font-weight:700}
+.mentor-record-actions{display:flex;gap:5px}
+.mentor-record-actions button{width:28px;height:28px;border:1px solid #e8edf4;background:#fff;border-radius:6px;color:#647187;display:grid;place-items:center}
+.mentor-empty{text-align:center;padding:36px 15px;color:#98a2b1}
+.mentor-empty svg{margin-bottom:10px;color:#7b8fbe}
+.mentor-empty strong{display:block;font:700 12px Manrope,sans-serif;color:#4b5870}
+.mentor-empty p{font-size:10px;margin:6px 0 0}
+@media(max-width:850px){.mentor-layout{grid-template-columns:1fr}.module-heading .mentor-summary{width:100%}}
